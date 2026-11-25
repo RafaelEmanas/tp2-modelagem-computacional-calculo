@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório — Cálculo II: gradiente e otimização</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../vendor/fonts/bricolage-latin.woff2") format("woff2"); font-weight: 200 800; }
+@font-face { font-family: "Source Serif 4"; src: url("../vendor/fonts/source-serif-latin.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
+@font-face { font-family: "Source Serif 4"; src: url("../vendor/fonts/source-serif-italic-latin.woff2") format("woff2"); font-weight: 200 900; font-style: italic; }
+
+:root { --ink:#14233b; --ink2:#4a5a70; --line:#c5cfd6; --ok:#0f8b8d; --okink:#0a6466; --okt:#d3ebeb; --fail:#c2185b; --failink:#9c1049; --failt:#f6d6e2;
+        --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --text:"Source Serif 4",Georgia,serif; }
+@page { size: A4; margin: 15mm 15mm 17mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; color: var(--ink); background: #fff; font-family: var(--text); font-size: 9.7pt; line-height: 1.45; }
+@media screen { body { background:#e8edf0; } .page { max-width: 210mm; margin: 0 auto; padding: 15mm; background:#fff; } }
+h1,h2,h3 { font-family: var(--display); letter-spacing: -0.015em; line-height: 1.1; margin: 0; }
+p { margin: 0 0 0.55em; }
+.katex { font-size: 1.03em; }
+
+header.top { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10mm; align-items: end; padding-bottom: 5mm; border-bottom: 1.5px solid var(--ink); }
+h1 { font-size: 24pt; font-weight: 800; letter-spacing: -0.03em; line-height: 0.98; }
+.sub { font-family: var(--display); font-size: 10.5pt; color: var(--ink2); margin-top: 2mm; font-weight: 500; }
+dl.meta { display: grid; grid-template-columns: max-content 1fr; gap: 1.2mm 4mm; margin: 0; font-size: 9pt; }
+dl.meta dt { color: var(--ink2); } dl.meta dd { margin: 0; border-bottom: 0.6pt solid var(--ink2); min-height: 4.6mm; }
+dl.meta dd.fix { border: 0; }
+
+.method { margin: 4mm 0 2mm; font-size: 9.3pt; color: var(--ink2); }
+.method b { color: var(--ink); }
+.key { display: inline-flex; align-items: center; gap: 1.4mm; margin-right: 4mm; font-family: var(--display); font-weight: 600; font-size: 8.6pt; }
+.key::before { content: ""; width: 2.2mm; height: 2.2mm; display: inline-block; }
+.key.ok { color: var(--okink); } .key.ok::before { background: var(--ok); border-radius: 50%; }
+.key.no { color: var(--failink); } .key.no::before { background: var(--fail); transform: rotate(45deg); }
+
+section.q { margin-top: 6mm; padding-top: 4mm; border-top: 0.8pt solid var(--line); }
+section.q:first-of-type { border-top: 0; }
+section.q > h2 { break-after: avoid; font-size: 15pt; font-weight: 800; display: flex; gap: 3mm; align-items: baseline; margin-bottom: 2.5mm; }
+section.q > h2 .n { color: var(--ok); font-size: 1.3em; letter-spacing: -0.05em; }
+section.q > h2 small { font-size: 8.5pt; font-weight: 500; color: var(--ink2); letter-spacing: 0; }
+h3 { break-after: avoid; font-size: 10.2pt; font-weight: 700; margin: 3mm 0 1mm; }
+
+table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 2.5mm; font-size: 9pt; break-inside: avoid; }
+th, td { text-align: left; vertical-align: top; padding: 1.3mm 2.5mm 1.3mm 0; border-bottom: 0.6pt solid var(--line); }
+th { font-family: var(--display); font-size: 8.3pt; font-weight: 600; color: var(--ink2); }
+td small { display: block; color: var(--ink2); font-size: 8pt; line-height: 1.3; }
+.mk { display: inline-flex; align-items: center; gap: 1.2mm; white-space: nowrap; font-weight: 600; }
+.mk::before { content: ""; width: 1.9mm; height: 1.9mm; display: inline-block; }
+.mk.ok { color: var(--okink); } .mk.ok::before { background: var(--ok); border-radius: 50%; }
+.mk.no { color: var(--failink); } .mk.no::before { background: var(--fail); transform: rotate(45deg); }
+
+.figs { display: grid; gap: 3mm; margin: 2.5mm 0; }
+.figs.c2 { grid-template-columns: 1fr 1fr; } .figs.c3 { grid-template-columns: 1fr 1fr 1fr; }
+figure { margin: 0; break-inside: avoid; }
+figure img { width: 100%; height: auto; max-height: 54mm; object-fit: contain; display: block; border: 0.6pt solid var(--line); border-radius: 1.5mm; background: #fbfcfc; }
+figcaption { font-size: 8pt; line-height: 1.3; color: var(--ink2); margin-top: 1mm; }
+figcaption b { color: var(--ink); font-family: var(--display); }
+
+.figs .answer { margin: 0; align-self: start; }
+.answer { margin: 2.5mm 0 0; padding: 2mm 3mm; border-left: 1.2mm solid var(--ok); background: #f4f8f9; break-inside: avoid; }
+.answer .t { font-family: var(--display); font-weight: 700; margin-bottom: 0.6mm; }
+.answer p:last-child { margin-bottom: 0; }
+ul { margin: 0 0 0.6em; padding-left: 4.5mm; } li { margin-bottom: 0.25em; }
+code { font-size: 0.9em; }
+.break { break-before: page; }
+.tests td:first-child { width: 58%; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="top">
+  <div>
+    <h1>Para onde o custo desce</h1>
+    <p class="sub">Cálculo II: gradiente, derivada direcional, máximos e mínimos e multiplicadores de Lagrange. Relatório com cálculos, interpretação, testes e imagens dos modelos.</p>
+  </div>
+  <dl class="meta">
+    <dt>Instituição</dt><dd class="fix">Universidade Federal do Amazonas (UFAM)</dd>
+    <dt>Curso</dt><dd class="fix">Engenharia de Software</dd>
+    <dt>Disciplina</dt><dd class="fix">Cálculo II</dd>
+    <dt>Turma</dt><dd class="fix">Engenharia de Software</dd>
+    <dt>Integrantes</dt><dd class="fix" id="meta-integrantes">Rafael Emanuel<br>Luiz Nery<br>Antonio Lucas<br>Breno Augusto<br>Caio Martins<br>Victor Kossmann<br>Vitor Hugo</dd>
+  </dl>
+</header>
+
+<p class="method"><b>Como foi feito.</b> Cada questão tem um modelo interativo no site (<code>index.html</code>: gráficos 2D e 3D com Plotly, controles de ponto, direção, passo, tolerância e total disponível, e leituras numéricas com justificativa). As conclusões abaixo são demonstradas à mão e conferidas por <code>verify.py</code>, que faz 68 verificações com SymPy e reproduz as rotinas numéricas do site. As funções são modelos didáticos, não medições reais. As figuras são <b>evidência exploratória</b>, não prova. Nas leituras do site, <span class="key ok">o procedimento vale</span><span class="key no">falha ou é inválido</span></p>
+
+<!-- ============================ Q1 ============================ -->
+<section class="q">
+  <h2><span class="n">1</span>Vetor gradiente: sensibilidade do custo <small>2,0 pontos</small></h2>
+  <p>$C(x,y)=(x-2)^2+2(y-3)^2+5$ em $[0,6]^2$. Interpretação: $x$ é o grau de paralelismo e $y$ o tamanho do cache; o domínio fechado representa os limites do hardware.</p>
+  <table>
+    <thead><tr><th>item</th><th>resultado</th><th>justificativa</th></tr></thead>
+    <tbody>
+      <tr><td>gradiente</td><td>$\nabla C=\big(2(x-2),\,4(y-3)\big)$</td><td>derivadas parciais de cada parcela; as curvas de nível são elipses $\frac{(x-2)^2}{c-5}+\frac{(y-3)^2}{(c-5)/2}=1$, e $\nabla C$ é perpendicular a elas.</td></tr>
+      <tr><td>em $(5,1)$</td><td>$\nabla C=(6,-8)$, $|\nabla C|=10$</td><td>maior crescimento na direção $(0{,}6;\,-0{,}8)$, à taxa 10; maior queda na oposta, à taxa $-10$.</td></tr>
+      <tr><td>direção de máximo</td><td>$D_uC=|\nabla C|\cos\theta$</td><td>como $|u|=1$, $D_uC$ é máximo em $\theta=0$ ($u=\nabla C/|\nabla C|$) e mínimo em $\theta=\pi$; exige $\nabla C\ne0$.</td></tr>
+      <tr><td>passo curto</td><td>$\Delta C-\nabla C\cdot\Delta=\Delta x^2+2\Delta y^2$</td><td>exato, porque $C$ é quadrático: o erro da previsão é de 2ª ordem. Com $h=0{,}1$ em $-\nabla C$ a partir de $(5,1)$: previsto $-1$, real $-0{,}9836$.</td></tr>
+      <tr><td>$\nabla C=0$</td><td>só em $(2,3)$, $C=5$</td><td>$\nabla C/|\nabla C|=0/0$: não há vetor unitário paralelo ao vetor nulo. Hessiana $\operatorname{diag}(2,4)$ definida positiva: mínimo absoluto.</td></tr>
+    </tbody>
+  </table>
+  <div class="figs c3">
+    <figure><img src="img/q1_campo.png" alt=""><figcaption><b>Figura 1.</b> Campo $\nabla C$ (laranja) sobre as curvas de nível. Em $(5,1)$, $\nabla C$ e $-\nabla C$ (verde-azulada); o mínimo $(2,3)$ em destaque.</figcaption></figure>
+    <figure><img src="img/q1_superficie.png" alt=""><figcaption><b>Figura 2.</b> Superfície de $C$; no chão, $\pm\nabla C(5,1)$; sobre a superfície, a subida mais íngreme, de inclinação 10.</figcaption></figure>
+    <figure><img src="img/q1_passo.png" alt=""><figcaption><b>Figura 3.</b> Variação real (contínua) e prevista (tracejada) pelo tamanho $h$ do passo em $-\nabla C$, a partir de $(5,1)$. A diferença cresce com $h^2$.</figcaption></figure>
+  </div>
+  <div class="answer"><p class="t">O gradiente diz quais parâmetros mexer, em que proporção e até onde confiar.</p>
+  <p>Mover os parâmetros na direção $-\nabla C$ dá a maior redução de custo por unidade de deslocamento, e cada componente mede a sensibilidade a um parâmetro. A previsão é local (erro de ordem $h^2$), então os passos devem ser curtos ou recalculados. Onde $\nabla C=0$ não há direção de melhoria, e o ponto ainda precisa ser classificado.</p></div>
+</section>
+
+<!-- ============================ Q2 ============================ -->
+<section class="q">
+  <h2><span class="n">2</span>Derivada direcional: mudança conjunta <small>2,0 pontos</small></h2>
+  <p>$L(x,y)=x^2+xy+2y^2+10$ em $[0,5]^2$: $x$ é o tamanho do lote e $y$ o número de chamadas externas. $\nabla L=(2x+y,\,x+4y)$ e, para $u$ unitário, $D_uL(a,b)=(2a+b)u_1+(a+4b)u_2$. A inclinação da reta tangente a $g(t)=L\big((a,b)+tu\big)$ em $t=0$ é $D_uL$ (regra da cadeia).</p>
+  <table class="tests">
+    <thead><tr><th>direção $u$ em $(1,2)$, onde $\nabla L=(4,9)$</th><th>$D_uL$</th><th>sinal</th></tr></thead>
+    <tbody>
+      <tr><td>$e_1=(1,0)$ / $e_2=(0,1)$</td><td>$4$ / $9$</td><td>aumenta</td></tr>
+      <tr><td>$\nabla L/|\nabla L|$ / $-\nabla L/|\nabla L|$</td><td>$\pm\sqrt{97}\approx\pm9{,}849$</td><td>maior aumento / maior redução</td></tr>
+      <tr><td>$(-9,4)/\sqrt{97}$, ortogonal a $\nabla L$</td><td>$0$</td><td>tangente à curva de nível</td></tr>
+      <tr><td>$\tfrac1{\sqrt2}(1,-1)$: mais lote, menos chamadas</td><td>$-5/\sqrt2\approx-3{,}536$</td><td>diminui</td></tr>
+      <tr><td>$v=(3,4)$, não unitário</td><td>$\nabla L\cdot v=48$, mas $D_uL=9{,}6$</td><td>normalizar: $|v|=5$</td></tr>
+    </tbody>
+  </table>
+  <p><b>Vetor não unitário.</b> $\nabla L\cdot v$ mede a variação por unidade de $t$ ao longo de $(a,b)+tv$, que anda $|v|$ unidades por unidade de $t$. Dobrar $v$ dobraria o número sem mudar a direção; só com $u=v/|v|$ as taxas de direções diferentes são comparáveis. Com $v=(0,0)$ não existe direção, e o programa recusa o cálculo.</p>
+  <div class="figs c3">
+    <figure><img src="img/q2_corte.png" alt=""><figcaption><b>Figura 4.</b> Corte $g(t)$ em $(1,2)$ na direção $v=(3,4)$, normalizada. A tangente tem inclinação $9{,}6$; a faixa rosada está fora do domínio.</figcaption></figure>
+    <figure><img src="img/q2_direcoes.png" alt=""><figcaption><b>Figura 5.</b> $D_\theta L(1,2)=4\cos\theta+9\,\mathrm{sen}\,\theta$: máximo em $\nabla L$, mínimo em $-\nabla L$, zero nas duas direções ortogonais.</figcaption></figure>
+    <figure><img src="img/q2_fronteira.png" alt=""><figcaption><b>Figura 6.</b> Em $(5,3)$, com $u=e_1$, a reta sai do domínio para $t&gt;0$: o programa avisa que só o limite pelo lado de dentro tem sentido no modelo.</figcaption></figure>
+  </div>
+  <div class="answer"><p class="t">O efeito depende da direção, não só do tamanho.</p>
+  <p>Para passos curtos de comprimento $h$, $\Delta L\approx h\,|\nabla L|\cos\theta$: mudanças de mesmo tamanho com ângulos diferentes em relação a $\nabla L$ têm efeitos diferentes, de $+9{,}849h$ a $-9{,}849h$ em $(1,2)$. Como o gradiente muda com o ponto (termos quadráticos e acoplamento $xy$), a mesma mudança também tem efeito diferente em outra configuração.</p></div>
+</section>
+
+<!-- ============================ Q3 ============================ -->
+<section class="q">
+  <h2><span class="n">3</span>Máximos e mínimos: ajuste de desempenho <small>3,0 pontos</small></h2>
+  <p>$P(x,y)=20-(x-3)^2-2(y-2)^2$ em $[0,6]\times[0,5]$ ($x$: workers; $y$: profundidade de prefetch). O domínio é fechado e limitado e $P$ é contínua: por Weierstrass, os extremos absolutos existem.</p>
+  <p><b>Ponto crítico e Hessiana.</b> $\nabla P=\big(-2(x-3),-4(y-2)\big)=0$ só em $(3,2)$. $H=\operatorname{diag}(-2,-4)$, $\det H=8&gt;0$, $P_{xx}=-2&lt;0$: <b>máximo local</b>, $P(3,2)=20$.</p>
+  <table>
+    <thead><tr><th>candidatos</th><th>$P$ restrita</th><th>máx</th><th>mín</th></tr></thead>
+    <tbody>
+      <tr><td>interior: $(3,2)$</td><td>ponto crítico</td><td>$20$</td><td>—</td></tr>
+      <tr><td>lados $x=0$ e $x=6$</td><td>$11-2(y-2)^2$</td><td>$11$</td><td>$-7$</td></tr>
+      <tr><td>lado $y=0$</td><td>$12-(x-3)^2$</td><td>$12$</td><td>$3$</td></tr>
+      <tr><td>lado $y=5$</td><td>$2-(x-3)^2$</td><td>$2$</td><td>$-7$</td></tr>
+      <tr><td><b>absolutos</b></td><td></td><td><span class="mk ok">$20$ em $(3,2)$</span></td><td><span class="mk ok">$-7$ em $(0,5)$, $(6,5)$</span><small>só aparece na fronteira</small></td></tr>
+    </tbody>
+  </table>
+  <p><b>Busca numérica.</b> Grade de $601\times501$ pontos (passo $0{,}01$) em todo o domínio: máximo $20{,}0000$ em $(3{,}00;\,2{,}00)$, igual ao analítico; mínimo $-7$ num canto. <b>Subida do gradiente:</b> $p_{k+1}=\Pi\big(p_k+\alpha\nabla P(p_k)\big)$, com $\Pi$ projetando no retângulo; para quando $|\nabla P|&lt;\varepsilon$ (gradiente projetado) ou após 500 iterações. Como $x_{k+1}-3=(1-2\alpha)(x_k-3)$ e $y_{k+1}-2=(1-4\alpha)(y_k-2)$, converge se e só se $0&lt;\alpha&lt;\tfrac12$. De $(0{,}5;\,4{,}5)$: com $\alpha=0{,}1$, para em 70 iterações; com $\alpha=0{,}5$, $y$ oscila entre 0 e 4 e não para.</p>
+  <div class="figs c3">
+    <figure><img src="img/q3_subida.png" alt=""><figcaption><b>Figura 7.</b> Subida com $\alpha=0{,}1$ e $\varepsilon=10^{-6}$ de $(0{,}5;\,4{,}5)$: chega ao máximo $(3,2)$ em 70 iterações.</figcaption></figure>
+    <figure><img src="img/q3_oscila.png" alt=""><figcaption><b>Figura 8.</b> Com $\alpha=0{,}5$, o fator em $y$ é $1-4\alpha=-1$: a trajetória salta entre $y=0$ e $y=4$ e não satisfaz o critério de parada.</figcaption></figure>
+    <figure><img src="img/q3_fronteira.png" alt=""><figcaption><b>Figura 9.</b> $P$ ao longo da fronteira: máximo 12 (em $y=0$), mínimo $-7$ nos cantos superiores. A tracejada é o valor 20 do ponto crítico.</figcaption></figure>
+  </div>
+  <p><b>Exemplo extra.</b> $Q=20-(x-3)^2+2(y-2)^2$ tem o mesmo ponto crítico, mas $\det H=-8&lt;0$ (sela). Iniciando em $y=2$, a subida para na sela com $\nabla Q=0$; com $y_0=2{,}3$, vai à fronteira e para em $(3,5)$, o máximo absoluto $Q=38$ (Figura 10).</p>
+  <div class="figs c2">
+    <figure><img src="img/q3_sela.png" alt=""><figcaption><b>Figura 10.</b> $Q$ (extra): de $(0{,}5;\,2)$ a subida converge para a sela (losango) e para, sem ser máximo.</figcaption></figure>
+    <div class="answer"><p class="t">Três perguntas diferentes, três testes diferentes.</p>
+    <p><b>Ponto crítico:</b> $\nabla P=0$, apenas um candidato (pode ser sela). <b>Máximo local:</b> a Hessiana classifica o candidato, mas só na vizinhança. <b>Máximo absoluto:</b> comparar os críticos interiores com os valores na fronteira. Uma rotina que “parou” só garante gradiente pequeno.</p></div>
+  </div>
+</section>
+
+<!-- ============================ Q4 ============================ -->
+<section class="q">
+  <h2><span class="n">4</span>Multiplicadores de Lagrange: alocação de recursos <small>3,0 pontos</small></h2>
+  <p><b>Formulação.</b> $\min E(x,y)=x^2+2y^2$ sujeito a $g(x,y)=x+y-12=0$, $x\ge0$, $y\ge0$ ($x$, $y$: unidades de capacidade dos módulos A e B).</p>
+  <p><b>Sistema.</b> $\nabla E=\lambda\nabla g$: $2x=\lambda$, $4y=\lambda$, e $x+y=12$. Logo $x=2y$, $3y=12$: $(x,y)=(8,4)$, $\lambda=16$, $E=96$. No ótimo $E_x=E_y=\lambda$: os custos marginais dos dois módulos se igualam.</p>
+  <table>
+    <thead><tr><th>candidato no segmento</th><th>$E$</th><th>observação</th></tr></thead>
+    <tbody>
+      <tr><td>$(8,4)$, Lagrange</td><td>$96$</td><td><span class="mk ok">mínimo</span><small>$\varphi(x)=3x^2-48x+288$, $\varphi'(8)=0$, $\varphi''=6&gt;0$</small></td></tr>
+      <tr><td>$(12,0)$ e $(0,12)$, extremos</td><td>$144$ e $288$</td><td>$288$ é o máximo no segmento: Lagrange não o mostra</td></tr>
+      <tr><td>$(0,0)$, mínimo sem restrição</td><td>$0$</td><td><span class="mk no">inadmissível</span><small>$g(0,0)=-12\ne0$</small></td></tr>
+      <tr><td>grade com $N=1201$ / $N=5$</td><td>$96{,}0000$ / $99$</td><td>com $N=5$ o melhor nó é $x=9$: erro da grade</td></tr>
+    </tbody>
+  </table>
+  <p><b>Geometria.</b> No plano $xy$, a reta $x+y=12$ cruza as elipses $E=c$ maiores que 96 e apenas toca a elipse $E=96$ em $(8,4)$: ali as duas curvas têm a mesma tangente, e as normais $\nabla E=(16,16)$ e $\nabla g=(1,1)$ são paralelas. <b>Total variável.</b> Para $S&gt;0$: $x^*=\tfrac{2S}{3}$, $y^*=\tfrac S3$, $\lambda=\tfrac{4S}{3}$, $E^*=\tfrac{2S^2}{3}$, e $\dfrac{dE^*}{dS}=\lambda$: o multiplicador é o custo marginal da capacidade. Com $S&lt;0$ o conjunto admissível é vazio, e o programa recusa o caso.</p>
+  <div class="figs c2">
+    <figure><img src="img/q4_superficie.png" alt=""><figcaption><b>Figura 11.</b> Superfície de $E$, plano vertical $x+y=12$ e a curva de interseção; o ótimo $(8,4,96)$ é o ponto mais baixo da curva.</figcaption></figure>
+    <figure><img src="img/q4_plano.png" alt=""><figcaption><b>Figura 12.</b> Curvas de nível e restrição. Em $(4,8)$ (azul), $\nabla E$ e $\nabla g$ não são paralelos; no ótimo a elipse $E=96$ tangencia a reta. O losango é o mínimo livre, fora da reta.</figcaption></figure>
+    <figure><img src="img/q4_busca.png" alt=""><figcaption><b>Figura 13.</b> $\varphi(x)=E(x,12-x)$ no segmento. Com $N=5$ nós, o melhor é $x=9$ ($E=99$); o ótimo analítico, $x=8$, fica entre nós.</figcaption></figure>
+    <figure><img src="img/q4_total.png" alt=""><figcaption><b>Figura 14.</b> Custo mínimo $E^*(S)=2S^2/3$ para $S=18$: tangente de inclinação $\lambda=24$.</figcaption></figure>
+  </div>
+  <div class="answer"><p class="t">O melhor ponto livre pode não satisfazer a restrição.</p>
+  <p>Sem restrição, o menor custo é não alocar nada: $(0,0)$, $E=0$. Mas toda a capacidade precisa ser distribuída, e $g(0,0)=-12\ne0$. Com a restrição, a busca fica presa à reta, e o ótimo é onde a curva de nível a toca: $(8,4)$, $E=96$, com $\lambda=16$ medindo quanto o custo sobe por unidade adicional.</p></div>
+</section>
+
+<section class="q break">
+  <h2>Testes</h2>
+  <p>Casos executados no site (botões nas respostas e atalhos das bancadas). Cada mensagem do programa traz a justificativa matemática indicada.</p>
+  <table class="tests">
+    <thead><tr><th>entrada</th><th>resultado esperado e obtido</th></tr></thead>
+    <tbody>
+      <tr><td>Q1, ponto $(7,2)$</td><td><span class="mk no">fora do domínio</span><small>$a=7&gt;6$; o gradiente não é calculado</small></td></tr>
+      <tr><td>Q1, ponto $(2,3)$</td><td><span class="mk no">não normaliza</span><small>$\nabla C=0$, $\nabla C/|\nabla C|=0/0$; classificado como mínimo absoluto</small></td></tr>
+      <tr><td>Q1, passo $h=0{,}5$ perpendicular a $\nabla C$ em $(5,1)$</td><td>previsão $0$, variação real $0{,}34$<small>toda a variação vem do termo de 2ª ordem</small></td></tr>
+      <tr><td>Q2, $v=(3,4)$ / $v=(0,0)$</td><td>normaliza para $(0{,}6;\,0{,}8)$, $D_uL=9{,}6$ / <span class="mk no">sem direção</span></td></tr>
+      <tr><td>Q2, $(5,3)$ com $u=e_1$; $(0,0)$ com $u=\nabla L$</td><td>aviso de fronteira (limite só por um lado) / <span class="mk no">$\nabla L=0$</span><small>direção do gradiente indefinida</small></td></tr>
+      <tr><td>Q3, $\alpha=0{,}1$ / $0{,}25$ / $0{,}5$ / $0{,}55$, início $(0{,}5;\,4{,}5)$</td><td>70 iterações / 23 / <span class="mk no">não converge</span> / <span class="mk no">não converge</span><small>$|1-4\alpha|\ge1$</small></td></tr>
+      <tr><td>Q3, $Q$ (extra) com início $(0{,}5;\,2)$</td><td>para na sela $(3,2)$<small>aviso: gradiente nulo não é máximo</small></td></tr>
+      <tr><td>Q4, ponto $(6,4)$ / $(0,0)$; $S=-2$</td><td><span class="mk no">fora da restrição</span> ($g=-2$ / $g=-12$); <span class="mk no">conjunto vazio</span></td></tr>
+      <tr><td><code>verify.py</code></td><td><span class="mk ok">68 de 68 verificações</span><small>derivadas, Hessianas, fronteira, Lagrange, grade, subida e seção áurea</small></td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><b>Executar:</b> abrir <code>index.html</code> no navegador (funciona sem internet). Para a verificação: <code>python3 -m venv .venv &amp;&amp; .venv/bin/pip install sympy &amp;&amp; .venv/bin/python verify.py</code>.</li>
+    <li><b>Limites:</b> os gráficos e as buscas numéricas confirmam as contas, mas as conclusões vêm das demonstrações acima.</li>
+  </ul>
+</section>
+
+</div>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../vendor/katex/auto-render.min.js"></script>
+<script>
+  renderMathInElement(document.body, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false });
+  document.documentElement.dataset.ready = "1";
+</script>
+</body>
+</html>
