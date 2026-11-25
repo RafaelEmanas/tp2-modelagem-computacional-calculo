@@ -76,7 +76,7 @@
       const z = f(state.a, state.b);
       tr.push({ type: "scatter3d", mode: "lines", x: [state.a, state.a], y: [state.b, state.b], z: [0, z], line: { color: C.ink2, width: 3, dash: "dot" }, hoverinfo: "skip" });
       if (n > TOL) {
-        const u = [g[0] / n, g[1] / n], s = 2.2;
+        const u = [g[0] / n, g[1] / n], s = 1.6;
         tr.push.apply(tr, L.arrow3([state.a, state.b, 0], [s * u[0], s * u[1], 0], L.AMBER));
         tr.push.apply(tr, L.arrow3([state.a, state.b, 0], [-s * u[0], -s * u[1], 0], C.ok));
         // subida mais íngreme sobre a superfície: (u, |∇C|) — inclinação |∇C| por unidade horizontal
@@ -89,8 +89,8 @@
     tr.push({ type: "scatter3d", mode: "markers", x: [2], y: [3], z: [5], marker: { size: 6, color: C.ok, line: { color: "#fff", width: 2 } }, hoverinfo: "skip" });
     Plotly.react($("#q1-p-surface"), tr, {
       margin: { l: 0, r: 0, t: 0, b: 0 }, paper_bgcolor: "rgba(0,0,0,0)", font: L.font, showlegend: false, uirevision: "q1",
-      scene: { xaxis: L.ax3("x", [-0.5, 7]), yaxis: L.ax3("y", [-0.5, 7]), zaxis: L.ax3("C", [0, 40]), aspectmode: "manual",
-               aspectratio: { x: 1, y: 1, z: 0.75 }, camera: { eye: { x: 1.2, y: -1.25, z: 0.7 } } },
+      scene: { xaxis: L.ax3("x", [-1, 7]), yaxis: L.ax3("y", [-1, 7]), zaxis: L.ax3("C", [0, 40]), aspectmode: "manual",
+               aspectratio: { x: 1, y: 1, z: 0.75 }, camera: { eye: { x: -0.55, y: -1.85, z: 1.05 } } },
     }, L.cfg3D);
   }
 
