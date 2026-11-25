@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Para onde o custo desce — Cálculo II</title>
+  <meta name="description" content="Gradiente, derivada direcional, máximos e mínimos e multiplicadores de Lagrange aplicados a parâmetros de um sistema de software, com os casos em que cada procedimento não pode ser aplicado.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%2314233b%27/%3E%3Cellipse cx=%2716%27 cy=%2716%27 rx=%2711%27 ry=%277%27 fill=%27none%27 stroke=%27%2380c4c5%27 stroke-width=%272%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%273.2%27 fill=%27%230f8b8d%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <b>Cálculo II</b>
+  <nav aria-label="Questões">
+    <a href="#q1">Questão 1</a>
+    <a href="#q2">Questão 2</a>
+    <a href="#q3">Questão 3</a>
+    <a href="#q4">Questão 4</a>
+    <a href="#resumo">Resumo</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ======================= ABERTURA ======================= -->
+<section class="hero" aria-labelledby="titulo">
+  <div>
+    <h1 id="titulo">Para onde o custo desce</h1>
+    <p class="lede">Gradiente, derivada direcional, máximos e mínimos e multiplicadores de Lagrange aplicados aos parâmetros de um sistema de software, com atenção aos casos em que o procedimento não pode ser aplicado.</p>
+    <dl class="meta">
+      <dt>Instituição</dt><dd>Universidade Federal do Amazonas (UFAM)</dd>
+      <dt>Curso</dt><dd>Engenharia de Software</dd>
+      <dt>Disciplina</dt><dd>Cálculo II</dd>
+      <dt>Turma</dt><dd>Engenharia de Software</dd>
+      <dt>Integrantes</dt><dd id="meta-integrantes">Rafael Emanuel<br>Luiz Nery<br>Antonio Lucas<br>Breno Augusto<br>Caio Martins<br>Victor Kossmann<br>Vitor Hugo</dd>
+    </dl>
+  </div>
+  <div class="hero-plot-wrap">
+    <div id="hero-plot" class="hero-plot" role="img" aria-label="Curvas de nível do custo C e uma trajetória de descida pelo gradiente que termina no mínimo (2, 3)"></div>
+    <p class="hero-note"><span>Curvas de nível do custo $C$ da Questão 1. Cada passo segue $-\nabla C$, sempre perpendicular à curva de nível, até o ponto $(2,3)$, onde $\nabla C=0$ e não há mais direção de descida.</span></p>
+    <button type="button" class="hero-replay" id="hero-replay">Repetir a descida</button>
+  </div>
+</section>
+
+<!-- ======================= QUESTÃO 1 ======================= -->
+<section class="question" id="q1" aria-labelledby="q1-titulo">
+  <header class="q-head">
+    <h2 id="q1-titulo"><span class="q-num">1</span>Vetor gradiente: sensibilidade do custo <span class="q-pts">2,0 pontos</span></h2>
+    <p class="q-guide">Como o gradiente pode orientar a alteração de parâmetros para reduzir o custo de execução de um software?</p>
+  </header>
+
+  <div class="lab">
+    <div class="stage" id="q1-stage">
+      <div class="stage-bar">
+        <div class="seg" id="q1-view" role="tablist" aria-label="Vista">
+          <button role="tab" data-view="field" aria-selected="true">Campo gradiente</button>
+          <button role="tab" data-view="surface" aria-selected="false">Superfície</button>
+          <button role="tab" data-view="step" aria-selected="false">Passo curto</button>
+        </div>
+      </div>
+      <div class="stage-formula" id="q1-formula"></div>
+      <div class="stage-plot">
+        <div class="plot" id="q1-p-field"></div>
+        <div class="plot" id="q1-p-surface" hidden></div>
+        <div class="plot" id="q1-p-step" hidden></div>
+      </div>
+      <div class="stage-legend" id="q1-legend"></div>
+      <div class="stage-dock">
+        <div class="stage-read">
+          <div class="read" id="q1-read-point" aria-live="polite"></div>
+          <div class="read" id="q1-read-step" aria-live="polite"></div>
+        </div>
+        <div class="stage-ctl">
+          <div class="ctl">
+            <div class="ctl-row">
+              <span class="ctl-name">Ponto (a, b)</span>
+              <label>a <input class="num" id="q1-a" type="number" step="0.1" value="5"></label>
+              <label>b <input class="num" id="q1-b" type="number" step="0.1" value="1"></label>
+              <span class="presets" id="q1-pt-presets"></span>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="ctl-row">
+              <span class="ctl-name">Passo</span>
+              <div class="seg" id="q1-dir" role="tablist" aria-label="Direção do passo">
+                <button role="tab" data-dir="down" aria-selected="true">−∇C</button>
+                <button role="tab" data-dir="up" aria-selected="false">+∇C</button>
+                <button role="tab" data-dir="free" aria-selected="false">ângulo φ</button>
+              </div>
+            </div>
+            <div class="ctl-grid">
+              <div class="ctl-row">
+                <span class="ctl-name">Tamanho h</span>
+                <input id="q1-h" type="range" min="0.01" max="1" step="0.01" value="0.1" aria-label="Tamanho do passo h">
+                <output class="c-out" id="q1-h-out">0,1</output>
+              </div>
+              <div class="ctl-row" id="q1-phi-row">
+                <span class="ctl-name">Ângulo φ</span>
+                <input id="q1-phi" type="range" min="0" max="359" step="1" value="90" aria-label="Ângulo do passo em graus">
+                <output class="c-out" id="q1-phi-out">90°</output>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="narr">
+      <p class="hint">Clique em um trecho destacado, ou em “Ver no gráfico”, para mostrá-lo no gráfico fixo.</p>
+
+      <article class="req">
+        <h3>Modelo e domínio</h3>
+        <p>$C(x,y)=(x-2)^2+2(y-3)^2+5$ é o custo computacional estimado (por exemplo, em ms por requisição). Interpretamos <b>$x$ como o grau de paralelismo</b> (em unidades de 4 threads) e <b>$y$ como o tamanho do cache</b> (em centenas de MB).</p>
+        <p>O domínio $[0,6]\times[0,6]$ é fechado e limitado: não existe paralelismo ou cache negativo, e o valor 6 representa o limite do hardware. Tratamos $x$ e $y$ como contínuos, uma idealização que permite derivar. O termo constante 5 é o custo que nenhum ajuste remove, e o coeficiente 2 diz que o custo é mais sensível ao cache do que ao paralelismo.</p>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">1</span>Gradiente e campo sobre as curvas de nível</h3>
+        <div data-stage="view=field;a=5;b=1">
+          <p>Derivando cada parcela em relação a uma variável e tratando a outra como constante:</p>
+          <p>$$\frac{\partial C}{\partial x}=2(x-2),\qquad \frac{\partial C}{\partial y}=4(y-3),\qquad \nabla C(x,y)=\big(2(x-2),\;4(y-3)\big).$$</p>
+          <p>As curvas de nível $C=c$, com $c&gt;5$, são as elipses</p>
+          <p>$$\frac{(x-2)^2}{c-5}+\frac{(y-3)^2}{(c-5)/2}=1,$$</p>
+          <p>centradas em $(2,3)$ e achatadas no eixo $y$. No mapa, cada seta é $\nabla C$ em um ponto da malha: todas cruzam as elipses em ângulo reto e apontam para fora, onde o custo cresce.</p>
+        </div>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">2</span>Superfície e gradiente em um ponto $(a,b)$</h3>
+        <div data-stage="view=surface;a=5;b=1">
+          <p>A superfície $z=C(x,y)$ é um paraboloide elíptico com vértice em $(2,3,5)$. Escolha $(a,b)$ nos campos, nos atalhos ou clicando no mapa. Em $(5,1)$:</p>
+          <p>$$\nabla C(5,1)=(6,\,-8),\qquad |\nabla C(5,1)|=10.$$</p>
+          <p>No gráfico 3D a seta laranja no chão é $\nabla C$ e a verde-azulada é $-\nabla C$. A seta sobre a superfície mostra o caminho de subida mais íngreme, com inclinação $|\nabla C|=10$.</p>
+        </div>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">3</span>Por que o gradiente é a direção de maior crescimento</h3>
+        <p>Como $C$ é diferenciável, a taxa de variação na direção de um vetor unitário $u$ é o produto escalar $D_uC=\nabla C\cdot u$. Sendo $\theta$ o ângulo entre $\nabla C$ e $u$:</p>
+        <p>$$D_uC=|\nabla C|\,|u|\cos\theta=|\nabla C|\cos\theta,\qquad -|\nabla C|\le D_uC\le|\nabla C|.$$</p>
+        <p>O máximo $|\nabla C|$ ocorre quando $\cos\theta=1$, isto é, $u=\nabla C/|\nabla C|$. O mínimo $-|\nabla C|$ ocorre quando $\cos\theta=-1$, isto é, $u=-\nabla C/|\nabla C|$. Isso exige $\nabla C\ne0$: só então o ângulo $\theta$ está definido e as duas direções são únicas.</p>
+        <p>A descida mais rápida é <b>local</b>: vale para deslocamentos pequenos, porque a fórmula vem da aproximação linear. Para passos grandes a curvatura entra em jogo (próximo item).</p>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">4</span>Variação real e previsão do gradiente</h3>
+        <p>Um passo $(\Delta x,\Delta y)$ muda o custo de $\Delta C$. A previsão linear é $\nabla C\cdot(\Delta x,\Delta y)$. Como $C$ é quadrático, a diferença é exata:</p>
+        <p>$$\Delta C-\nabla C\cdot(\Delta x,\Delta y)=\Delta x^2+2\,\Delta y^2.$$</p>
+        <p>O erro é de segunda ordem: com passo $h$, ele é proporcional a $h^2$, enquanto a previsão é proporcional a $h$. Por isso o erro <i>relativo</i> some quando $h\to0$. Ele é sempre $\ge0$: a superfície fica acima do plano tangente, e a descida real é um pouco menor que a prevista. Passos de tamanho $h=0{,}1$ na direção $-\nabla C$:</p>
+        <div data-stage="view=step;a=5;b=1;dir=down;h=0.1">
+        <table class="ex">
+          <thead><tr><th>$(a,b)$</th><th class="n">previsto $-h|\nabla C|$</th><th class="n">real $\Delta C$</th><th class="n">erro</th></tr></thead>
+          <tbody>
+            <tr><td>$(5,1)$</td><td class="n">$-1{,}0000$</td><td class="n">$-0{,}9836$</td><td class="n">$0{,}0164$</td></tr>
+            <tr><td>$(0,0)$</td><td class="n">$-1{,}2649$</td><td class="n">$-1{,}2459$</td><td class="n">$0{,}0190$</td></tr>
+            <tr><td>$(4,5)$</td><td class="n">$-0{,}8944$</td><td class="n">$-0{,}8764$</td><td class="n">$0{,}0180$</td></tr>
+            <tr><td>$(2{,}5;\,3)$</td><td class="n">$-0{,}1000$</td><td class="n">$-0{,}0900$</td><td class="n">$0{,}0100$</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Perto do mínimo, em $(2{,}5;\,3)$, o gradiente é pequeno ($|\nabla C|=1$) e o erro de $0{,}01$ já é 10% da previsão: o passo deveria encolher.</p>
+        <button class="try" data-stage="view=step;a=5;b=1;dir=down;h=1">h = 1 em (5, 1)</button>
+        <button class="try" data-stage="view=step;a=5;b=1;dir=free;phi=36.8699;h=0.5">passo perpendicular ao gradiente</button>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">5</span>O ponto onde $\nabla C=0$</h3>
+        <div data-stage="view=field;a=2;b=3">
+          <p>$\nabla C=(0,0)$ exige $2(x-2)=0$ e $4(y-3)=0$: só em $(2,3)$. Ali $D_uC=0\cdot u=0$ para <b>todo</b> $u$, o plano tangente é horizontal ($z=5$), e nenhuma direção é privilegiada.</p>
+          <p>A direção unitária do gradiente seria $u=\nabla C/|\nabla C|=(0,0)/0$: uma divisão por zero. Não existe vetor unitário paralelo ao vetor nulo, então o programa recusa a normalização e explica por quê.</p>
+          <p>A Hessiana $H=\begin{pmatrix}2&amp;0\\0&amp;4\end{pmatrix}$ é definida positiva, e $C-5=(x-2)^2+2(y-3)^2\ge0$: $(2,3)$ é o <b>mínimo absoluto</b>, com custo 5. Para um sistema, é a configuração ideal; um gradiente nulo, sozinho, não garante isso (a Questão 3 mostra uma sela).</p>
+        </div>
+        <button class="try" data-stage="view=surface;a=7;b=2">ponto fora do domínio: (7, 2)</button>
+      </article>
+
+      <article class="req">
+        <h3>Resposta à pergunta orientadora</h3>
+        <div class="answer">
+          <p class="answer-title">O gradiente diz quais parâmetros mexer, em que proporção e até onde confiar.</p>
+          <p>Em uma configuração $(a,b)$, mudar os parâmetros na direção $-\nabla C(a,b)$ dá a maior redução de custo por unidade de deslocamento, e cada componente diz quanto o custo é sensível àquele parâmetro. Em $(5,1)$, $-\nabla C=(-6,8)$: aumentar o cache reduz mais que reduzir o paralelismo.</p>
+          <p>A previsão é local: o erro cresce com $h^2$, então os passos precisam ser pequenos, ou recalculados a cada iteração. Quando $\nabla C=0$ não há direção de melhoria; aqui isso é o mínimo, mas é preciso classificar o ponto antes de concluir.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= QUESTÃO 2 ======================= -->
+<section class="question" id="q2" aria-labelledby="q2-titulo">
+  <header class="q-head">
+    <h2 id="q2-titulo"><span class="q-num">2</span>Derivada direcional: mudança conjunta <span class="q-pts">2,0 pontos</span></h2>
+    <p class="q-guide">Por que duas mudanças de parâmetros com o mesmo tamanho podem produzir efeitos diferentes sobre a latência?</p>
+  </header>
+
+  <div class="lab">
+    <div class="stage" id="q2-stage">
+      <div class="stage-bar">
+        <div class="seg" id="q2-view" role="tablist" aria-label="Vista">
+          <button role="tab" data-view="map" aria-selected="true">Mapa</button>
+          <button role="tab" data-view="cut" aria-selected="false">Corte na direção</button>
+          <button role="tab" data-view="surface" aria-selected="false">Superfície</button>
+          <button role="tab" data-view="dirs" aria-selected="false">Todas as direções</button>
+        </div>
+      </div>
+      <div class="stage-formula" id="q2-formula"></div>
+      <div class="stage-plot">
+        <div class="plot" id="q2-p-map"></div>
+        <div class="plot" id="q2-p-cut" hidden></div>
+        <div class="plot" id="q2-p-surface" hidden></div>
+        <div class="plot" id="q2-p-dirs" hidden></div>
+      </div>
+      <div class="stage-legend" id="q2-legend"></div>
+      <div class="stage-dock">
+        <div class="stage-read">
+          <div class="read" id="q2-read-dir" aria-live="polite"></div>
+          <div class="read" id="q2-read-cmp" aria-live="polite"></div>
+        </div>
+        <div class="stage-ctl">
+          <div class="ctl">
+            <div class="ctl-row">
+              <span class="ctl-name">Ponto (a, b)</span>
+              <label>a <input class="num" id="q2-a" type="number" step="0.1" value="1"></label>
+              <label>b <input class="num" id="q2-b" type="number" step="0.1" value="2"></label>
+              <span class="presets" id="q2-pt-presets"></span>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="ctl-row">
+              <span class="ctl-name">Vetor v</span>
+              <label>v₁ <input class="num" id="q2-v1" type="number" step="0.1" value="0.707"></label>
+              <label>v₂ <input class="num" id="q2-v2" type="number" step="0.1" value="0.707"></label>
+              <span class="presets" id="q2-dir-presets"></span>
+            </div>
+            <div class="ctl-row">
+              <span class="ctl-name">Ângulo θ</span>
+              <input id="q2-th" type="range" min="0" max="359" step="1" value="45" aria-label="Ângulo da direção em graus">
+              <output class="c-out" id="q2-th-out">45°</output>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="narr">
+      <p class="hint">Clique em um trecho destacado, ou em “Ver no gráfico”, para mostrá-lo no gráfico fixo.</p>
+
+      <article class="req">
+        <h3>Modelo e domínio</h3>
+        <p>$L(x,y)=x^2+xy+2y^2+10$ é a latência estimada (ms). Interpretamos <b>$x$ como o tamanho do lote</b> de requisições processadas juntas (em centenas) e <b>$y$ como o número de chamadas a serviços externos</b> por requisição. O termo 10 é a latência base da rede.</p>
+        <p>O domínio $[0,5]\times[0,5]$ exclui valores negativos, que não têm sentido, e limita os parâmetros à faixa em que o modelo foi pensado. O termo $xy$ acopla os dois: lotes maiores tornam cada chamada externa mais cara ($\partial^2L/\partial x\,\partial y=1\ne0$).</p>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">1</span>Gradiente e derivada direcional</h3>
+        <div data-stage="view=map;a=1;b=2;v1=0.70710678;v2=0.70710678">
+          <p>$$\nabla L(x,y)=(2x+y,\;x+4y).$$</p>
+          <p>$L$ tem derivadas parciais contínuas (é polinomial), logo é diferenciável e, para todo vetor unitário $u=(u_1,u_2)$:</p>
+          <p>$$D_uL(a,b)=\nabla L(a,b)\cdot u=(2a+b)\,u_1+(a+4b)\,u_2.$$</p>
+          <p>Em $(1,2)$: $\nabla L=(4,9)$ e, com $u=\tfrac{1}{\sqrt2}(1,1)$, $D_uL=\tfrac{13}{\sqrt2}\approx9{,}192$ ms por unidade de deslocamento.</p>
+        </div>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">2</span>Reta de deslocamento e inclinação local</h3>
+        <div data-stage="view=cut;a=1;b=2;v1=3;v2=4">
+          <p>Escolhidos $(a,b)$ e $u$, a reta de deslocamento é $r(t)=(a,b)+t\,u$. Restrita a ela, a latência vira uma função de uma variável, $g(t)=L(a+tu_1,\,b+tu_2)$. Pela regra da cadeia:</p>
+          <p>$$g'(0)=L_x\,u_1+L_y\,u_2=D_uL(a,b).$$</p>
+          <p>A vista “Corte na direção” mostra $g(t)$ e a reta tangente em $t=0$, cuja inclinação é a derivada direcional. Em $(1,2)$ com $u=(0{,}6;\,0{,}8)$, a inclinação é $9{,}6$. O corte só vai até onde a reta permanece no domínio.</p>
+        </div>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">3</span>Comparação entre direções em $(1,2)$</h3>
+        <div data-stage="view=dirs;a=1;b=2;v1=4;v2=9">
+        <table class="ex">
+          <thead><tr><th>direção $u$</th><th class="n">$D_uL(1,2)$</th><th>leitura</th></tr></thead>
+          <tbody>
+            <tr><td>$e_1=(1,0)$</td><td class="n">$4$</td><td>só o lote cresce</td></tr>
+            <tr><td>$e_2=(0,1)$</td><td class="n">$9$</td><td>só as chamadas crescem</td></tr>
+            <tr><td>$\nabla L/|\nabla L|$</td><td class="n">$\sqrt{97}\approx9{,}849$</td><td>maior aumento possível</td></tr>
+            <tr><td>$-\nabla L/|\nabla L|$</td><td class="n">$-\sqrt{97}\approx-9{,}849$</td><td>maior redução possível</td></tr>
+            <tr><td>$(-9,4)/\sqrt{97}$, ortogonal</td><td class="n">$0$</td><td>tangente à curva de nível</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Os valores ficam entre $-|\nabla L|$ e $|\nabla L|$, como prevê $D_uL=|\nabla L|\cos\theta$. Os eixos dão valores intermediários porque $\nabla L$ não é paralelo a nenhum deles.</p>
+        <button class="try" data-stage="view=map;a=1;b=2;v1=-9;v2=4">direção ortogonal no mapa</button>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">4</span>O sinal da derivada direcional</h3>
+        <div data-stage="view=dirs;a=1;b=2;v1=0.70710678;v2=-0.70710678">
+          <p>No ponto $(1,2)$, $D_\theta L=4\cos\theta+9\,\mathrm{sen}\,\theta$, uma senoide em $\theta$. A vista “Todas as direções” mostra o gráfico completo: o valor depende só da direção, porque o ponto está fixo.</p>
+          <ul>
+            <li><b>Positivo:</b> a latência aumenta ao andar nessa direção. Ex.: $u=\tfrac1{\sqrt2}(1,1)$ dá $9{,}192$.</li>
+            <li><b>Negativo:</b> a latência diminui. Ex.: $u=\tfrac1{\sqrt2}(1,-1)$, mais lote e menos chamadas, dá $-\tfrac{5}{\sqrt2}\approx-3{,}536$.</li>
+            <li><b>Nulo:</b> a latência fica parada em primeira ordem. Acontece em exatamente duas direções opostas, perpendiculares a $\nabla L$, as tangentes à curva de nível.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">5</span>Vetor não unitário</h3>
+        <div data-stage="view=cut;a=1;b=2;v1=3;v2=4">
+          <p>Se o usuário digita $v=(3,4)$, $|v|=5$. O produto $\nabla L\cdot v=4\cdot3+9\cdot4=48$ é a derivada de $L$ ao longo de $(a,b)+t\,v$, em que cada unidade de $t$ anda <b>5 unidades</b> no plano. Não é uma taxa por unidade de deslocamento.</p>
+          <p>Normalizando, $u=v/|v|=(0{,}6;\,0{,}8)$ e $D_uL=48/5=9{,}6$. Só assim valores obtidos com direções diferentes são comparáveis: com vetores não unitários, dobrar $v$ dobraria a “derivada” sem mudar a direção. O programa normaliza e avisa; com $v=(0,0)$ não há direção, e o cálculo é recusado.</p>
+        </div>
+        <button class="try" data-stage="view=map;a=1;b=2;v1=0;v2=0">v = (0, 0)</button>
+        <button class="try" data-stage="view=map;a=5;b=3;v1=1;v2=0">em (5, 3), sair do domínio</button>
+        <button class="try" data-stage="view=map;a=0;b=0;v1=0.6;v2=0.8">em (0, 0), ∇L = 0</button>
+      </article>
+
+      <article class="req">
+        <h3>Resposta à pergunta orientadora</h3>
+        <div class="answer">
+          <p class="answer-title">O efeito depende da direção, não só do tamanho.</p>
+          <p>Para deslocamentos pequenos de mesmo comprimento $h$, $\Delta L\approx h\,|\nabla L|\cos\theta$. Duas mudanças do mesmo tamanho que formam ângulos diferentes com $\nabla L$ têm efeitos diferentes. Em $(1,2)$, aumentar só as chamadas custa $9$ ms por unidade; aumentar só o lote, $4$; aumentar o lote e reduzir as chamadas na mesma medida <i>diminui</i> a latência.</p>
+          <p>O gradiente também muda de ponto para ponto (em $(3,1)$ vale $(7,7)$), por causa dos termos quadráticos e do acoplamento $xy$: a mesma mudança pode ter efeitos distintos partindo de configurações diferentes.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= QUESTÃO 3 ======================= -->
+<section class="question" id="q3" aria-labelledby="q3-titulo">
+  <header class="q-head">
+    <h2 id="q3-titulo"><span class="q-num">3</span>Máximos e mínimos: ajuste de desempenho <span class="q-pts">3,0 pontos</span></h2>
+    <p class="q-guide">Como distinguir um ponto crítico, um máximo local e um máximo absoluto em um problema de ajuste de software?</p>
+  </header>
+
+  <div class="lab">
+    <div class="stage" id="q3-stage">
+      <div class="stage-bar">
+        <div class="seg" id="q3-fn" role="tablist" aria-label="Função">
+          <button role="tab" data-fn="P" aria-selected="true">P</button>
+          <button role="tab" data-fn="Q" aria-selected="false" title="Exemplo extra, fora do enunciado">Q extra</button>
+        </div>
+        <div class="seg" id="q3-view" role="tablist" aria-label="Vista">
+          <button role="tab" data-view="surface" aria-selected="true">Superfície</button>
+          <button role="tab" data-view="level" aria-selected="false">Curvas de nível</button>
+          <button role="tab" data-view="border" aria-selected="false">Fronteira</button>
+          <button role="tab" data-view="conv" aria-selected="false">Convergência</button>
+        </div>
+      </div>
+      <div class="stage-formula" id="q3-formula"></div>
+      <div class="stage-plot">
+        <div class="plot" id="q3-p-surface"></div>
+        <div class="plot" id="q3-p-level" hidden></div>
+        <div class="plot" id="q3-p-border" hidden></div>
+        <div class="plot" id="q3-p-conv" hidden></div>
+      </div>
+      <div class="stage-legend" id="q3-legend"></div>
+      <div class="stage-dock">
+        <div class="stage-read">
+          <div class="read" id="q3-read-point" aria-live="polite"></div>
+          <div class="read" id="q3-read-run" aria-live="polite"></div>
+          <div class="read" id="q3-read-abs" aria-live="polite"></div>
+        </div>
+        <div class="stage-ctl">
+          <div class="ctl">
+            <div class="ctl-row">
+              <span class="ctl-name">Início (x₀, y₀)</span>
+              <label>x₀ <input class="num" id="q3-a" type="number" step="0.1" value="0.5"></label>
+              <label>y₀ <input class="num" id="q3-b" type="number" step="0.1" value="4.5"></label>
+              <span class="presets" id="q3-pt-presets"></span>
+            </div>
+          </div>
+          <div class="ctl-grid">
+            <div class="ctl-row">
+              <span class="ctl-name">Passo α</span>
+              <input id="q3-alpha" type="range" min="0.02" max="0.6" step="0.01" value="0.1" aria-label="Passo alfa">
+              <output class="c-out" id="q3-alpha-out">0,1</output>
+            </div>
+            <div class="ctl-row">
+              <span class="ctl-name">Parada ε</span>
+              <div class="seg" id="q3-eps" role="tablist" aria-label="Tolerância de parada">
+                <button role="tab" data-eps="2" aria-selected="false">10⁻²</button>
+                <button role="tab" data-eps="4" aria-selected="false">10⁻⁴</button>
+                <button role="tab" data-eps="6" aria-selected="true">10⁻⁶</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="narr">
+      <p class="hint">Clique em um trecho destacado, ou em “Ver no gráfico”, para mostrá-lo no gráfico fixo.</p>
+
+      <article class="req">
+        <h3>Modelo e domínio</h3>
+        <p>$P(x,y)=20-(x-3)^2-2(y-2)^2$ mede o desempenho líquido: vazão ganha menos o custo de configurações exageradas. Interpretamos <b>$x$ como o número de workers</b> e <b>$y$ como a profundidade de prefetch</b> (itens antecipados por worker).</p>
+        <p>O domínio $[0,6]\times[0,5]$ é o retângulo de valores permitidos. Ele é <b>fechado e limitado</b>, e $P$ é contínua: pelo teorema de Weierstrass, $P$ atinge máximo e mínimo absolutos nele, no interior (em um ponto crítico) ou na fronteira.</p>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">1</span>Pontos críticos e Hessiana</h3>
+        <div data-stage="fn=P;view=surface;a=3;b=2">
+          <p>$\nabla P=\big(-2(x-3),\,-4(y-2)\big)=(0,0)$ só em $(3,2)$, que está no interior do domínio. As derivadas de segunda ordem são constantes:</p>
+          <p>$$H=\begin{pmatrix}P_{xx}&amp;P_{xy}\\P_{yx}&amp;P_{yy}\end{pmatrix}=\begin{pmatrix}-2&amp;0\\0&amp;-4\end{pmatrix},\qquad \det H=8&gt;0,\quad P_{xx}=-2&lt;0.$$</p>
+          <p>Pelo teste da segunda derivada, $(3,2)$ é um <b>máximo local</b>, com $P(3,2)=20$. O teste é local: diz o que acontece perto do ponto, não no domínio inteiro.</p>
+        </div>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">2</span>Superfície, curvas de nível e marcador</h3>
+        <div data-stage="fn=P;view=level;a=0.5;b=4.5">
+          <p>A superfície é um paraboloide voltado para baixo, com topo em $(3,2,20)$. As curvas de nível são elipses centradas em $(3,2)$. O marcador é o ponto inicial $(x_0,y_0)$: arraste-o no mapa (clique nas curvas de nível) ou digite os valores. O painel mostra $P$, $\nabla P$ e se o ponto é crítico.</p>
+        </div>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">3</span>Busca numérica pelo máximo</h3>
+        <p>Avaliamos $P$ em uma grade de $601\times501$ pontos (passo $0{,}01$) cobrindo todo o domínio, inclusive a fronteira, e guardamos o maior valor. A busca em grade não usa derivadas, por isso serve de conferência independente.</p>
+        <table class="ex">
+          <thead><tr><th></th><th>ponto</th><th class="n">valor</th></tr></thead>
+          <tbody>
+            <tr><td>analítico</td><td>$(3,2)$</td><td class="n">$20$</td></tr>
+            <tr><td>grade $601\times501$</td><td>$(3{,}00;\,2{,}00)$</td><td class="n">$20{,}0000$</td></tr>
+          </tbody>
+        </table>
+        <p>Aqui coincidem porque $(3,2)$ é um nó da grade. Em geral, a grade erra o ponto em até meio passo, e o valor em ordem de (passo)² perto de um máximo suave. A mesma busca acha o mínimo absoluto, $-7$, nos cantos $(0,5)$ e $(6,5)$.</p>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">4</span>Valores na fronteira</h3>
+        <div data-stage="fn=P;view=border;a=0.5;b=4.5">
+          <p>Em cada lado, $P$ vira uma função de uma variável, que se estuda como em Cálculo I:</p>
+          <table class="ex">
+            <thead><tr><th>lado</th><th>$P$ restrita</th><th class="n">máx</th><th class="n">mín</th></tr></thead>
+            <tbody>
+              <tr><td>$x=0$ e $x=6$</td><td>$11-2(y-2)^2$</td><td class="n">$11$</td><td class="n">$-7$</td></tr>
+              <tr><td>$y=0$</td><td>$12-(x-3)^2$</td><td class="n">$12$</td><td class="n">$3$</td></tr>
+              <tr><td>$y=5$</td><td>$2-(x-3)^2$</td><td class="n">$2$</td><td class="n">$-7$</td></tr>
+            </tbody>
+          </table>
+          <p>O teste da Hessiana só enxerga pontos críticos do interior. O mínimo absoluto, $-7$, está nos cantos $(0,5)$ e $(6,5)$, onde $\nabla P\ne0$: quem olhasse só para os pontos críticos não o encontraria. Comparando, o máximo absoluto é $20$, no interior, e o mínimo absoluto é $-7$, na fronteira.</p>
+        </div>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">5</span>Subida do gradiente e critério de parada</h3>
+        <div data-stage="fn=P;view=level;a=0.5;b=4.5;alpha=0.1">
+          <p>A partir de $(x_0,y_0)$, repete-se $\;p_{k+1}=\Pi\big(p_k+\alpha\,\nabla P(p_k)\big)$, em que $\Pi$ devolve ao retângulo um ponto que tenha saído dele. <b>Parada:</b> quando $|\nabla P|&lt;\varepsilon$ (descontando a componente que empurra para fora num lado ativo), ou após 500 iterações sem isso, o que é reportado como falha.</p>
+          <p>Para este $P$, cada coordenada contrai por um fator fixo: $x_{k+1}-3=(1-2\alpha)(x_k-3)$ e $y_{k+1}-2=(1-4\alpha)(y_k-2)$. A subida converge exatamente quando $0&lt;\alpha&lt;\tfrac12$. Com $\alpha=0{,}1$ e início $(0{,}5;\,4{,}5)$, para em 70 iterações.</p>
+        </div>
+        <button class="try" data-stage="fn=P;view=level;a=0.5;b=4.5;alpha=0.25">α = 0,25: y em 1 passo</button>
+        <button class="try" data-stage="fn=P;view=conv;a=0.5;b=4.5;alpha=0.5">α = 0,5: oscila</button>
+        <button class="try" data-stage="fn=P;view=level;a=0.5;b=4.5;alpha=0.55">α = 0,55: pula de lado a lado</button>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">+</span>Exemplo extra: ponto crítico que não é extremo</h3>
+        <div data-stage="fn=Q;view=level;a=0.5;b=2;alpha=0.1">
+          <p>Fora do enunciado, $Q(x,y)=20-(x-3)^2+2(y-2)^2$ tem o mesmo ponto crítico $(3,2)$, mas $\det H=-8&lt;0$: é uma <b>sela</b>. Começando sobre a reta $y=2$, a subida converge para a sela e para com $\nabla Q=0$, sem ser máximo de nada.</p>
+          <p>Ao deslocar um pouco o início, a trajetória escapa e para na fronteira $y=5$, em $(3,5)$, onde está o máximo absoluto $Q=38$. Um gradiente nulo, ou uma rotina que parou, não garantem que o ponto seja um máximo.</p>
+        </div>
+        <button class="try" data-stage="fn=Q;view=level;a=0.5;b=2.3;alpha=0.1">início (0,5; 2,3)</button>
+      </article>
+
+      <article class="req">
+        <h3>Resposta à pergunta orientadora</h3>
+        <div class="answer">
+          <p class="answer-title">Três perguntas diferentes, três testes diferentes.</p>
+          <p><b>Ponto crítico:</b> $\nabla P=0$ (ou $\nabla P$ não existe). É só candidato: pode ser máximo, mínimo ou sela, como $Q$ mostra. <b>Máximo local:</b> a Hessiana classifica o candidato ($\det H&gt;0$ e $P_{xx}&lt;0$), mas só na vizinhança. <b>Máximo absoluto:</b> comparar os valores nos pontos críticos interiores com o máximo na fronteira. Em $P$ o máximo absoluto, 20, está no interior, e o mínimo absoluto, $-7$, só aparece na fronteira.</p>
+          <p>No ajuste de software, uma rotina iterativa que “parou” garante apenas que o gradiente ficou pequeno. Para afirmar que a configuração é a melhor permitida, é preciso classificar o ponto e examinar os limites dos parâmetros.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= QUESTÃO 4 ======================= -->
+<section class="question" id="q4" aria-labelledby="q4-titulo">
+  <header class="q-head">
+    <h2 id="q4-titulo"><span class="q-num">4</span>Multiplicadores de Lagrange: alocação de recursos <span class="q-pts">3,0 pontos</span></h2>
+    <p class="q-guide">Por que a configuração de menor custo sem restrições pode deixar de ser admissível quando há uma quantidade fixa de recursos a distribuir?</p>
+  </header>
+
+  <div class="lab">
+    <div class="stage" id="q4-stage">
+      <div class="stage-bar">
+        <div class="seg" id="q4-view" role="tablist" aria-label="Vista">
+          <button role="tab" data-view="surface" aria-selected="true">Superfície e plano</button>
+          <button role="tab" data-view="plane" aria-selected="false">Plano xy</button>
+          <button role="tab" data-view="line" aria-selected="false">Ao longo da restrição</button>
+          <button role="tab" data-view="total" aria-selected="false">Total S</button>
+        </div>
+      </div>
+      <div class="stage-formula" id="q4-formula"></div>
+      <div class="stage-plot">
+        <div class="plot" id="q4-p-surface"></div>
+        <div class="plot" id="q4-p-plane" hidden></div>
+        <div class="plot" id="q4-p-line" hidden></div>
+        <div class="plot" id="q4-p-total" hidden></div>
+      </div>
+      <div class="stage-legend" id="q4-legend"></div>
+      <div class="stage-dock">
+        <div class="stage-read">
+          <div class="read" id="q4-read-sol" aria-live="polite"></div>
+          <div class="read" id="q4-read-pt" aria-live="polite"></div>
+          <div class="read" id="q4-read-num" aria-live="polite"></div>
+        </div>
+        <div class="stage-ctl">
+          <div class="ctl-grid">
+            <div class="ctl-row">
+              <span class="ctl-name">Total S</span>
+              <input id="q4-S" type="range" min="-4" max="24" step="0.5" value="12" aria-label="Capacidade total S">
+              <output class="c-out" id="q4-S-out">12</output>
+            </div>
+            <div class="ctl-row">
+              <span class="ctl-name">Busca N</span>
+              <div class="seg" id="q4-N" role="tablist" aria-label="Pontos da busca numérica">
+                <button role="tab" data-n="5" aria-selected="false">5</button>
+                <button role="tab" data-n="13" aria-selected="false">13</button>
+                <button role="tab" data-n="1201" aria-selected="true">1201</button>
+              </div>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="ctl-row">
+              <span class="ctl-name">Ponto (a, b)</span>
+              <label>a <input class="num" id="q4-a" type="number" step="0.5" value="4"></label>
+              <label>b <input class="num" id="q4-b" type="number" step="0.5" value="8"></label>
+              <span class="presets" id="q4-pt-presets"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="narr">
+      <p class="hint">Clique em um trecho destacado, ou em “Ver no gráfico”, para mostrá-lo no gráfico fixo.</p>
+
+      <article class="req">
+        <h3>Modelo e domínio</h3>
+        <p>$x$ e $y$ são as unidades de capacidade (por exemplo, núcleos de CPU) dadas aos módulos A e B. O custo $E(x,y)=x^2+2y^2$ cresce mais que linearmente com a carga de cada módulo, e o módulo B é duas vezes mais caro.</p>
+        <p>O conjunto admissível é o segmento $\{x+y=12,\;x\ge0,\;y\ge0\}$, que liga $(12,0)$ a $(0,12)$: toda a capacidade é usada, e nenhum módulo recebe quantidade negativa. É fechado e limitado, então o mínimo existe.</p>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">1</span>Formulação</h3>
+        <p>$$\begin{aligned}&\min\;E(x,y)=x^2+2y^2\\&\text{sujeito a}\;\; g(x,y)=x+y-12=0,\quad x\ge0,\;\; y\ge0.\end{aligned}$$</p>
+        <p>A restrição de igualdade é tratada por Lagrange; as desigualdades $x\ge0$, $y\ge0$ geram os extremos do segmento, que são conferidos à parte no item 5.</p>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">2</span>Sistema de Lagrange</h3>
+        <div data-stage="view=plane;S=12;a=8;b=4">
+          <p>Com $\nabla E=(2x,4y)$ e $\nabla g=(1,1)$, o sistema $\nabla E=\lambda\nabla g$, $g=0$ é:</p>
+          <p>$$2x=\lambda,\qquad 4y=\lambda,\qquad x+y=12.$$</p>
+          <p>Das duas primeiras, $2x=4y$, logo $x=2y$. Na terceira, $3y=12$: $y=4$, $x=8$, $\lambda=16$, e $E(8,4)=64+32=96$. O ponto $(8,4)$ tem $x,y\ge0$: é admissível.</p>
+          <p>O módulo mais barato (A) recebe o dobro de capacidade: no ótimo o custo marginal dos dois é igual, $E_x=E_y=\lambda=16$.</p>
+        </div>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">3</span>Superfície, plano da restrição e interseção</h3>
+        <div data-stage="view=surface;S=12;a=8;b=4">
+          <p>A superfície $z=E(x,y)$ é um paraboloide elíptico. A restrição $x+y=12$, vista em $\mathbb{R}^3$, é um <b>plano vertical</b>, pois não envolve $z$. A interseção dos dois é a curva $\big(x,\,12-x,\,E(x,12-x)\big)$, uma parábola sobre o plano. O mínimo restrito é o ponto mais baixo dessa curva, $(8,4,96)$, e não o fundo do paraboloide, que está em $(0,0,0)$, fora do plano.</p>
+        </div>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">4</span>Curvas de nível e reta de restrição</h3>
+        <div data-stage="view=plane;S=12;a=4;b=8">
+          <p>No plano $xy$, as curvas de nível $E=c$ são elipses centradas na origem, e a restrição é a reta $x+y=12$. Andando pela reta, a partir de um ponto onde ela <b>cruza</b> uma elipse, dá para descer a elipses menores. Em $(4,8)$, $\nabla E=(8,32)$ não é paralelo a $\nabla g=(1,1)$, e a componente de $-\nabla E$ ao longo da reta indica para onde ir.</p>
+          <p>O mínimo é atingido quando a reta apenas <b>toca</b> uma elipse, $E=96$, sem cruzá-la: as duas curvas têm a mesma tangente em $(8,4)$, e as normais $\nabla E$ e $\nabla g$ ficam paralelas. Essa é a condição $\nabla E=\lambda\nabla g$.</p>
+        </div>
+        <button class="try" data-stage="view=plane;S=12;a=8;b=4">no ótimo (8, 4)</button>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">5</span>Busca na restrição e extremos admissíveis</h3>
+        <div data-stage="view=line;S=12;a=8;b=4">
+          <p>Substituindo $y=12-x$, o problema vira uma variável em $[0,12]$: $\varphi(x)=x^2+2(12-x)^2=3x^2-48x+288$, com $\varphi'(x)=6x-48=0$ em $x=8$ e $\varphi''=6&gt;0$.</p>
+          <table class="ex">
+            <thead><tr><th>candidato</th><th class="n">$E$</th></tr></thead>
+            <tbody>
+              <tr><td>$(8,4)$, Lagrange</td><td class="n">$96$</td></tr>
+              <tr><td>$(12,0)$, extremo $y=0$</td><td class="n">$144$</td></tr>
+              <tr><td>$(0,12)$, extremo $x=0$</td><td class="n">$288$</td></tr>
+              <tr><td>busca em grade, $N=1201$</td><td class="n">$96{,}0000$ em $x=8{,}000$</td></tr>
+            </tbody>
+          </table>
+          <p>A busca numérica avalia $\varphi$ em $N$ pontos igualmente espaçados de $[0,12]$, extremos incluídos. Com $N=5$ os nós são $0,3,6,9,12$ e o melhor é $x=9$, com $E=99$: o erro vem da grade, não do método. O <b>máximo</b> no segmento é $288$, em $(0,12)$: Lagrange sozinho não o mostraria, porque ele está na fronteira do segmento.</p>
+        </div>
+        <button class="try" data-stage="view=line;S=12;N=5">N = 5</button>
+      </article>
+
+      <article class="req">
+        <h3><span class="rn">6</span>Outro total disponível</h3>
+        <div data-stage="view=total;S=18;a=12;b=6">
+          <p>Para um total $S&gt;0$, o mesmo sistema dá</p>
+          <p>$$x^*=\tfrac{2S}{3},\qquad y^*=\tfrac{S}{3},\qquad \lambda=\tfrac{4S}{3},\qquad E^*(S)=\tfrac{2S^2}{3}.$$</p>
+          <p>A proporção $2:1$ se mantém, e o custo mínimo cresce com o quadrado do total. Com $S=18$: $(12,6)$ e $E^*=216$. Além disso, $\dfrac{dE^*}{dS}=\dfrac{4S}{3}=\lambda$: o multiplicador é o <b>custo marginal</b> de uma unidade a mais de capacidade (em $S=12$, cerca de 16 unidades de custo).</p>
+          <p>Para $S\le0$ não há alocação útil: com $S&lt;0$, $x+y=S$ exige algum valor negativo, e o conjunto admissível é vazio. O programa recusa o caso e explica.</p>
+        </div>
+        <button class="try" data-stage="view=total;S=-2">S = −2</button>
+      </article>
+
+      <article class="req">
+        <h3>Resposta à pergunta orientadora</h3>
+        <div class="answer">
+          <p class="answer-title">O melhor ponto livre pode não satisfazer a restrição.</p>
+          <p>Sem restrição, o menor custo é $E=0$ em $(0,0)$: não alocar nada. Mas $g(0,0)=-12\ne0$; a capacidade precisa ser distribuída, então $(0,0)$ não é admissível. Em geral, o mínimo livre só serve se, por acaso, satisfaz a restrição.</p>
+          <p>Com a restrição, a busca fica presa à reta $x+y=12$, e o ótimo é onde a curva de nível encosta nela: $(8,4)$, $E=96$. A diferença, 96, é o preço de ter de usar toda a capacidade; $\lambda=16$ mede quanto esse preço sobe por unidade adicional.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= RESUMO ======================= -->
+<section class="question" id="resumo" aria-labelledby="resumo-titulo">
+  <header class="q-head">
+    <h2 id="resumo-titulo">Resumo dos resultados</h2>
+    <p class="q-guide">Cada linha foi demonstrada no texto da questão e conferida no <code>verify.py</code>.</p>
+  </header>
+  <div class="resumo">
+    <div>
+      <h3>Questão 1: custo $C$</h3>
+      <table class="ex">
+        <tbody>
+          <tr><td>gradiente</td><td>$\nabla C=\big(2(x-2),\,4(y-3)\big)$</td></tr>
+          <tr><td>$\nabla C=0$</td><td>só em $(2,3)$: <span class="mk mk-ok">mínimo absoluto</span><small>$C=5$; não há direção unitária do gradiente</small></td></tr>
+          <tr><td>passo $h$</td><td>erro da previsão $=\Delta x^2+2\Delta y^2$<small>ordem $h^2$</small></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Questão 2: latência $L$ em $(1,2)$</h3>
+      <table class="ex">
+        <tbody>
+          <tr><td>gradiente</td><td>$\nabla L=(2x+y,\,x+4y)=(4,9)$</td></tr>
+          <tr><td>$D_uL$</td><td>$e_1$: 4; $e_2$: 9; $\pm\nabla L$: $\pm\sqrt{97}$; ortogonal: 0</td></tr>
+          <tr><td>$v=(3,4)$</td><td><span class="mk mk-warn">normalizar</span><small>$\nabla L\cdot v=48$, mas $D_uL=9{,}6$</small></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Questão 3: desempenho $P$</h3>
+      <table class="ex">
+        <tbody>
+          <tr><td>crítico</td><td>$(3,2)$, $\det H=8$, $P_{xx}=-2$: <span class="mk mk-ok">máximo local</span></td></tr>
+          <tr><td>absolutos</td><td>máx $20$ em $(3,2)$; mín $-7$ em $(0,5)$ e $(6,5)$<small>o mínimo só aparece na fronteira</small></td></tr>
+          <tr><td>subida</td><td>converge sse $0&lt;\alpha&lt;\tfrac12$; <span class="mk mk-fail">$\alpha\ge\tfrac12$ não converge</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Questão 4: alocação com $x+y=S$</h3>
+      <table class="ex">
+        <tbody>
+          <tr><td>$S=12$</td><td>$(8,4)$, $\lambda=16$, $E=96$<small>extremos: $E(12,0)=144$, $E(0,12)=288$</small></td></tr>
+          <tr><td>geral</td><td>$\big(\tfrac{2S}{3},\tfrac{S}{3}\big)$, $E^*=\tfrac{2S^2}{3}$, $\dfrac{dE^*}{dS}=\lambda$</td></tr>
+          <tr><td>sem restrição</td><td>$(0,0)$: <span class="mk mk-fail">inadmissível</span><small>$g(0,0)=-12\ne0$</small></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  Trabalho de Cálculo II, UFAM. As funções são modelos didáticos, não medições de um sistema real. Os gráficos são evidência exploratória; as conclusões estão demonstradas no texto e conferidas por <code>verify.py</code>.
+</footer>
+
+<script src="vendor/plotly.min.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/q1.js"></script>
+<script src="js/q2.js"></script>
+<script src="js/q3.js"></script>
+<script src="js/q4.js"></script>
+<script>
+  // Fórmulas do texto fixo (as do gráfico são renderizadas pelos módulos).
+  Lab.renderMath(document.body);
+</script>
+</body>
+</html>
