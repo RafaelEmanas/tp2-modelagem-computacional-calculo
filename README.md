@@ -103,7 +103,7 @@ vendor/           Plotly, KaTeX e fontes locais
 
 ## Relatório (PDF)
 
-`relatorio/Relatorio_Calculo_II.pdf` é o relatório curto (5 páginas): cálculos analíticos, interpretação, testes e
+`relatorio/Relatorio_Calculo_II.pdf` é o relatório curto (6 páginas): cálculos analíticos, interpretação, testes e
 capturas dos modelos de cada questão. Ele é gerado a partir de `relatorio/relatorio.html`, que usa as figuras de
 `relatorio/img/` (capturas do site em estados escolhidos: campo gradiente, passo curto, corte na direção,
 derivada por direção, subida que converge e que oscila, fronteira, sela, plano da restrição, tangência e busca).

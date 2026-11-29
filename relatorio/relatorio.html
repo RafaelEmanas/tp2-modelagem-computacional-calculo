@@ -66,6 +66,10 @@ ul { margin: 0 0 0.6em; padding-left: 4.5mm; } li { margin-bottom: 0.25em; }
 code { font-size: 0.9em; }
 .break { break-before: page; }
 .tests td:first-child { width: 58%; }
+.nw { white-space: nowrap; }
+table.num td, table.num th { padding-right: 2mm; }
+table.num td { white-space: nowrap; }
+.calc { margin: 1mm 0 2mm; padding-left: 3mm; border-left: 0.8pt solid var(--line); }
 </style>
 </head>
 <body>
@@ -85,22 +89,34 @@ code { font-size: 0.9em; }
   </dl>
 </header>
 
-<p class="method"><b>Como foi feito.</b> Cada questão tem um modelo interativo no site (<code>index.html</code>: gráficos 2D e 3D com Plotly, controles de ponto, direção, passo, tolerância e total disponível, e leituras numéricas com justificativa). As conclusões abaixo são demonstradas à mão e conferidas por <code>verify.py</code>, que faz 68 verificações com SymPy e reproduz as rotinas numéricas do site. As funções são modelos didáticos, não medições reais. As figuras são <b>evidência exploratória</b>, não prova. Nas leituras do site, <span class="key ok">o procedimento vale</span><span class="key no">falha ou é inválido</span></p>
+<p class="method"><b>Como foi feito.</b> Cada questão tem um modelo interativo no site (<code>index.html</code>: gráficos 2D e 3D com Plotly, controles de ponto, direção, passo, tolerância e total disponível, e leituras numéricas com justificativa). As conclusões abaixo são demonstradas à mão, com as contas intermediárias, e conferidas pelas buscas numéricas do próprio site. As funções são modelos didáticos, não medições reais. As figuras são <b>evidência exploratória</b>, não prova. Nas leituras do site, <span class="key ok">o procedimento vale</span><span class="key no">falha ou é inválido</span></p>
 
 <!-- ============================ Q1 ============================ -->
 <section class="q">
   <h2><span class="n">1</span>Vetor gradiente: sensibilidade do custo <small>2,0 pontos</small></h2>
   <p>$C(x,y)=(x-2)^2+2(y-3)^2+5$ em $[0,6]^2$. Interpretação: $x$ é o grau de paralelismo e $y$ o tamanho do cache; o domínio fechado representa os limites do hardware.</p>
-  <table>
-    <thead><tr><th>item</th><th>resultado</th><th>justificativa</th></tr></thead>
+  <table class="q1">
+    <colgroup><col style="width:14%"><col style="width:31%"><col></colgroup>
+    <thead><tr><th>item</th><th>resultado</th><th>cálculo e justificativa</th></tr></thead>
     <tbody>
-      <tr><td>gradiente</td><td>$\nabla C=\big(2(x-2),\,4(y-3)\big)$</td><td>derivadas parciais de cada parcela; as curvas de nível são elipses $\frac{(x-2)^2}{c-5}+\frac{(y-3)^2}{(c-5)/2}=1$, e $\nabla C$ é perpendicular a elas.</td></tr>
-      <tr><td>em $(5,1)$</td><td>$\nabla C=(6,-8)$, $|\nabla C|=10$</td><td>maior crescimento na direção $(0{,}6;\,-0{,}8)$, à taxa 10; maior queda na oposta, à taxa $-10$.</td></tr>
-      <tr><td>direção de máximo</td><td>$D_uC=|\nabla C|\cos\theta$</td><td>como $|u|=1$, $D_uC$ é máximo em $\theta=0$ ($u=\nabla C/|\nabla C|$) e mínimo em $\theta=\pi$; exige $\nabla C\ne0$.</td></tr>
-      <tr><td>passo curto</td><td>$\Delta C-\nabla C\cdot\Delta=\Delta x^2+2\Delta y^2$</td><td>exato, porque $C$ é quadrático: o erro da previsão é de 2ª ordem. Com $h=0{,}1$ em $-\nabla C$ a partir de $(5,1)$: previsto $-1$, real $-0{,}9836$.</td></tr>
-      <tr><td>$\nabla C=0$</td><td>só em $(2,3)$, $C=5$</td><td>$\nabla C/|\nabla C|=0/0$: não há vetor unitário paralelo ao vetor nulo. Hessiana $\operatorname{diag}(2,4)$ definida positiva: mínimo absoluto.</td></tr>
+      <tr><td>gradiente</td><td><span class="nw">$\nabla C=\big(2(x-2),\,4(y-3)\big)$</span></td><td>derivando cada parcela em relação a uma variável, com a outra constante: $\dfrac{\partial C}{\partial x}=2(x-2)$ e $\dfrac{\partial C}{\partial y}=2\cdot2(y-3)=4(y-3)$. As curvas de nível $C=c$ ($c&gt;5$) são as elipses $\frac{(x-2)^2}{c-5}+\frac{(y-3)^2}{(c-5)/2}=1$, e $\nabla C$ é perpendicular a elas.</td></tr>
+      <tr><td>em $(5,1)$</td><td><span class="nw">$\nabla C(5,1)=(6,-8)$</span><br><span class="nw">$|\nabla C(5,1)|=10$</span></td><td>$\nabla C(5,1)=\big(2(5-2),\,4(1-3)\big)=(6,-8)$ e $|\nabla C|=\sqrt{6^2+8^2}=\sqrt{100}=10$. Maior crescimento na direção $\nabla C/|\nabla C|=(0{,}6;\,-0{,}8)$, à taxa 10; maior queda na oposta, à taxa $-10$.</td></tr>
+      <tr><td>direção de máximo</td><td>$D_uC=|\nabla C|\cos\theta$</td><td>para $u$ unitário, $D_uC=\nabla C\cdot u=|\nabla C|\,|u|\cos\theta=|\nabla C|\cos\theta$, com $\theta$ o ângulo entre $\nabla C$ e $u$. Como $-1\le\cos\theta\le1$, $D_uC$ atinge o máximo, $|\nabla C|$, em $\theta=0$, isto é, $u=\nabla C/|\nabla C|$, e o mínimo, $-|\nabla C|$, em $\theta=\pi$, isto é, $u=-\nabla C/|\nabla C|$. Exige $\nabla C\ne0$: senão o ângulo não está definido.</td></tr>
+      <tr><td>passo curto</td><td>$\Delta C-\nabla C\cdot\Delta=\Delta x^2+2\Delta y^2$</td><td>expandindo, $C(a+\Delta x,b+\Delta y)-C(a,b)=2(a-2)\Delta x+\Delta x^2+4(b-3)\Delta y+2\Delta y^2=\nabla C\cdot\Delta+\Delta x^2+2\Delta y^2$. A diferença é exata porque $C$ é quadrático, e é de 2ª ordem: proporcional a $h^2$ para um passo de tamanho $h$.</td></tr>
+      <tr><td>$\nabla C=0$</td><td>só em $(2,3)$, $C=5$</td><td>$2(x-2)=0$ e $4(y-3)=0$ só em $(2,3)$. Ali $\nabla C/|\nabla C|=(0,0)/0$: não há vetor unitário paralelo ao vetor nulo. Hessiana $\operatorname{diag}(2,4)$ definida positiva e $C-5=(x-2)^2+2(y-3)^2\ge0$: mínimo absoluto.</td></tr>
     </tbody>
   </table>
+  <p><b>Passos curtos a partir de diferentes configurações.</b> Passo de tamanho $h=0{,}1$ na direção $-\nabla C$, isto é, $\Delta=-h\,\nabla C/|\nabla C|$. A previsão é $\nabla C\cdot\Delta=-h|\nabla C|$; a variação real é $C(a+\Delta x,b+\Delta y)-C(a,b)$; o erro é $\Delta x^2+2\Delta y^2$.</p>
+  <table class="num">
+    <thead><tr><th>$(a,b)$</th><th>$\nabla C(a,b)$</th><th>$|\nabla C|$</th><th>$\Delta=(\Delta x,\Delta y)$</th><th>previsto $-h|\nabla C|$</th><th>real $\Delta C$</th><th>erro $\Delta x^2+2\Delta y^2$</th></tr></thead>
+    <tbody>
+      <tr><td>$(5,1)$</td><td>$(6,-8)$</td><td>$10$</td><td>$(-0{,}06;\;0{,}08)$</td><td>$-1{,}0000$</td><td>$-0{,}9836$</td><td>$0{,}0036+2\cdot0{,}0064=0{,}0164$</td></tr>
+      <tr><td>$(0,0)$</td><td>$(-4,-12)$</td><td>$\sqrt{160}\approx12{,}649$</td><td>$(0{,}0316;\;0{,}0949)$</td><td>$-1{,}2649$</td><td>$-1{,}2459$</td><td>$0{,}0190$</td></tr>
+      <tr><td>$(4,5)$</td><td>$(4,8)$</td><td>$\sqrt{80}\approx8{,}944$</td><td>$(-0{,}0447;\;-0{,}0894)$</td><td>$-0{,}8944$</td><td>$-0{,}8764$</td><td>$0{,}0180$</td></tr>
+      <tr><td>$(2{,}5;\,3)$</td><td>$(1,0)$</td><td>$1$</td><td>$(-0{,}1;\;0)$</td><td>$-0{,}1000$</td><td>$-0{,}0900$</td><td>$0{,}0100$</td></tr>
+    </tbody>
+  </table>
+  <p>Em todos os pontos a previsão acerta o sinal e quase todo o valor. Perto do mínimo, em $(2{,}5;\,3)$, o gradiente é pequeno e o erro já é 10% da previsão: ali o passo deveria encolher.</p>
   <div class="figs c3">
     <figure><img src="img/q1_campo.png" alt=""><figcaption><b>Figura 1.</b> Campo $\nabla C$ (laranja) sobre as curvas de nível. Em $(5,1)$, $\nabla C$ e $-\nabla C$ (verde-azulada); o mínimo $(2,3)$ em destaque.</figcaption></figure>
     <figure><img src="img/q1_superficie.png" alt=""><figcaption><b>Figura 2.</b> Superfície de $C$; no chão, $\pm\nabla C(5,1)$; sobre a superfície, a subida mais íngreme, de inclinação 10.</figcaption></figure>
@@ -113,17 +129,21 @@ code { font-size: 0.9em; }
 <!-- ============================ Q2 ============================ -->
 <section class="q">
   <h2><span class="n">2</span>Derivada direcional: mudança conjunta <small>2,0 pontos</small></h2>
-  <p>$L(x,y)=x^2+xy+2y^2+10$ em $[0,5]^2$: $x$ é o tamanho do lote e $y$ o número de chamadas externas. $\nabla L=(2x+y,\,x+4y)$ e, para $u$ unitário, $D_uL(a,b)=(2a+b)u_1+(a+4b)u_2$. A inclinação da reta tangente a $g(t)=L\big((a,b)+tu\big)$ em $t=0$ é $D_uL$ (regra da cadeia).</p>
-  <table class="tests">
-    <thead><tr><th>direção $u$ em $(1,2)$, onde $\nabla L=(4,9)$</th><th>$D_uL$</th><th>sinal</th></tr></thead>
+  <p>$L(x,y)=x^2+xy+2y^2+10$ em $[0,5]^2$: $x$ é o tamanho do lote e $y$ o número de chamadas externas. O domínio exclui valores negativos, que não têm sentido, e limita os parâmetros à faixa em que o modelo foi pensado.</p>
+  <p><b>Gradiente e derivada direcional.</b> $\dfrac{\partial L}{\partial x}=2x+y$ e $\dfrac{\partial L}{\partial y}=x+4y$, logo $\nabla L=(2x+y,\,x+4y)$. Como $L$ é polinomial, é diferenciável, e para $u=(u_1,u_2)$ unitário $D_uL(a,b)=\nabla L(a,b)\cdot u=(2a+b)u_1+(a+4b)u_2$. A inclinação da reta tangente a $g(t)=L\big((a,b)+tu\big)$ em $t=0$ é $g'(0)=L_x u_1+L_y u_2=D_uL$ (regra da cadeia).</p>
+  <p><b>No ponto $(1,2)$:</b> $\nabla L(1,2)=(2\cdot1+2,\;1+4\cdot2)=(4,9)$ e $|\nabla L|=\sqrt{4^2+9^2}=\sqrt{97}\approx9{,}849$.</p>
+  <table>
+    <colgroup><col style="width:34%"><col style="width:44%"><col></colgroup>
+    <thead><tr><th>direção $u$ em $(1,2)$</th><th>$D_uL=\nabla L\cdot u$</th><th>sinal</th></tr></thead>
     <tbody>
-      <tr><td>$e_1=(1,0)$ / $e_2=(0,1)$</td><td>$4$ / $9$</td><td>aumenta</td></tr>
-      <tr><td>$\nabla L/|\nabla L|$ / $-\nabla L/|\nabla L|$</td><td>$\pm\sqrt{97}\approx\pm9{,}849$</td><td>maior aumento / maior redução</td></tr>
-      <tr><td>$(-9,4)/\sqrt{97}$, ortogonal a $\nabla L$</td><td>$0$</td><td>tangente à curva de nível</td></tr>
-      <tr><td>$\tfrac1{\sqrt2}(1,-1)$: mais lote, menos chamadas</td><td>$-5/\sqrt2\approx-3{,}536$</td><td>diminui</td></tr>
-      <tr><td>$v=(3,4)$, não unitário</td><td>$\nabla L\cdot v=48$, mas $D_uL=9{,}6$</td><td>normalizar: $|v|=5$</td></tr>
+      <tr><td>$e_1=(1,0)$ / $e_2=(0,1)$</td><td>$4\cdot1+9\cdot0=4$ / $4\cdot0+9\cdot1=9$</td><td>aumenta</td></tr>
+      <tr><td>$\nabla L/|\nabla L|$ / $-\nabla L/|\nabla L|$</td><td>$\pm\dfrac{4^2+9^2}{\sqrt{97}}=\pm\sqrt{97}\approx\pm9{,}849$</td><td>maior aumento / maior redução</td></tr>
+      <tr><td>$(-9,4)/\sqrt{97}$, ortogonal a $\nabla L$</td><td>$\dfrac{4\cdot(-9)+9\cdot4}{\sqrt{97}}=0$</td><td>tangente à curva de nível</td></tr>
+      <tr><td>$\tfrac1{\sqrt2}(1,-1)$: mais lote, menos chamadas</td><td>$\dfrac{4-9}{\sqrt2}=-\dfrac5{\sqrt2}\approx-3{,}536$</td><td>diminui</td></tr>
+      <tr><td>$v=(3,4)$, não unitário</td><td>$\nabla L\cdot v=4\cdot3+9\cdot4=48$, mas $u=\tfrac{v}{5}$ e $D_uL=\tfrac{48}{5}=9{,}6$</td><td>normalizar: $|v|=\sqrt{9+16}=5$</td></tr>
     </tbody>
   </table>
+  <p><b>Sinais.</b> Positivo: a latência aumenta ao andar na direção $u$. Negativo: diminui. Nulo: não muda em primeira ordem, o que só acontece nas duas direções perpendiculares a $\nabla L$ (tangentes à curva de nível).</p>
   <p><b>Vetor não unitário.</b> $\nabla L\cdot v$ mede a variação por unidade de $t$ ao longo de $(a,b)+tv$, que anda $|v|$ unidades por unidade de $t$. Dobrar $v$ dobraria o número sem mudar a direção; só com $u=v/|v|$ as taxas de direções diferentes são comparáveis. Com $v=(0,0)$ não existe direção, e o programa recusa o cálculo.</p>
   <div class="figs c3">
     <figure><img src="img/q2_corte.png" alt=""><figcaption><b>Figura 4.</b> Corte $g(t)$ em $(1,2)$ na direção $v=(3,4)$, normalizada. A tangente tem inclinação $9{,}6$; a faixa rosada está fora do domínio.</figcaption></figure>
@@ -138,24 +158,29 @@ code { font-size: 0.9em; }
 <section class="q">
   <h2><span class="n">3</span>Máximos e mínimos: ajuste de desempenho <small>3,0 pontos</small></h2>
   <p>$P(x,y)=20-(x-3)^2-2(y-2)^2$ em $[0,6]\times[0,5]$ ($x$: workers; $y$: profundidade de prefetch). O domínio é fechado e limitado e $P$ é contínua: por Weierstrass, os extremos absolutos existem.</p>
-  <p><b>Ponto crítico e Hessiana.</b> $\nabla P=\big(-2(x-3),-4(y-2)\big)=0$ só em $(3,2)$. $H=\operatorname{diag}(-2,-4)$, $\det H=8&gt;0$, $P_{xx}=-2&lt;0$: <b>máximo local</b>, $P(3,2)=20$.</p>
+  <p><b>Ponto crítico e Hessiana.</b> $P_x=-2(x-3)$ e $P_y=-4(y-2)$. $\nabla P=0$ exige $x-3=0$ e $y-2=0$: só $(3,2)$, no interior. As derivadas de segunda ordem são $P_{xx}=-2$, $P_{yy}=-4$, $P_{xy}=0$, logo $H=\begin{pmatrix}-2&amp;0\\0&amp;-4\end{pmatrix}$, $\det H=(-2)(-4)-0^2=8&gt;0$ e $P_{xx}=-2&lt;0$: <b>máximo local</b>, $P(3,2)=20-0-0=20$.</p>
+  <p><b>Fronteira.</b> Em cada lado, $P$ vira uma função de uma variável. Por exemplo, em $x=0$: $P(0,y)=20-(0-3)^2-2(y-2)^2=11-2(y-2)^2$, com máximo $11$ em $y=2$ e mínimo $11-2\cdot3^2=-7$ em $y=5$. Em $x=6$, $(6-3)^2=9$ dá a mesma expressão.</p>
   <table>
     <thead><tr><th>candidatos</th><th>$P$ restrita</th><th>máx</th><th>mín</th></tr></thead>
     <tbody>
       <tr><td>interior: $(3,2)$</td><td>ponto crítico</td><td>$20$</td><td>—</td></tr>
-      <tr><td>lados $x=0$ e $x=6$</td><td>$11-2(y-2)^2$</td><td>$11$</td><td>$-7$</td></tr>
-      <tr><td>lado $y=0$</td><td>$12-(x-3)^2$</td><td>$12$</td><td>$3$</td></tr>
-      <tr><td>lado $y=5$</td><td>$2-(x-3)^2$</td><td>$2$</td><td>$-7$</td></tr>
+      <tr><td>lados $x=0$ e $x=6$, $y\in[0,5]$</td><td>$20-9-2(y-2)^2=11-2(y-2)^2$</td><td>$11$<small>em $y=2$</small></td><td>$11-18=-7$<small>em $y=5$</small></td></tr>
+      <tr><td>lado $y=0$, $x\in[0,6]$</td><td>$20-(x-3)^2-2\cdot4=12-(x-3)^2$</td><td>$12$<small>em $x=3$</small></td><td>$12-9=3$<small>em $x=0$ e $x=6$</small></td></tr>
+      <tr><td>lado $y=5$, $x\in[0,6]$</td><td>$20-(x-3)^2-2\cdot9=2-(x-3)^2$</td><td>$2$<small>em $x=3$</small></td><td>$2-9=-7$<small>em $x=0$ e $x=6$</small></td></tr>
       <tr><td><b>absolutos</b></td><td></td><td><span class="mk ok">$20$ em $(3,2)$</span></td><td><span class="mk ok">$-7$ em $(0,5)$, $(6,5)$</span><small>só aparece na fronteira</small></td></tr>
     </tbody>
   </table>
-  <p><b>Busca numérica.</b> Grade de $601\times501$ pontos (passo $0{,}01$) em todo o domínio: máximo $20{,}0000$ em $(3{,}00;\,2{,}00)$, igual ao analítico; mínimo $-7$ num canto. <b>Subida do gradiente:</b> $p_{k+1}=\Pi\big(p_k+\alpha\nabla P(p_k)\big)$, com $\Pi$ projetando no retângulo; para quando $|\nabla P|&lt;\varepsilon$ (gradiente projetado) ou após 500 iterações. Como $x_{k+1}-3=(1-2\alpha)(x_k-3)$ e $y_{k+1}-2=(1-4\alpha)(y_k-2)$, converge se e só se $0&lt;\alpha&lt;\tfrac12$. De $(0{,}5;\,4{,}5)$: com $\alpha=0{,}1$, para em 70 iterações; com $\alpha=0{,}5$, $y$ oscila entre 0 e 4 e não para.</p>
+  <p><b>Busca numérica.</b> Grade de $601\times501$ pontos (passo $0{,}01$) em todo o domínio: máximo $20{,}0000$ em $(3{,}00;\,2{,}00)$, igual ao analítico; mínimo $-7$ num canto. <b>Subida do gradiente:</b> $p_{k+1}=\Pi\big(p_k+\alpha\nabla P(p_k)\big)$, com $\Pi$ projetando no retângulo; para quando $|\nabla P|&lt;\varepsilon$ (gradiente projetado) ou após 500 iterações. Substituindo $\nabla P$: $x_{k+1}=x_k-2\alpha(x_k-3)$, ou seja, $x_{k+1}-3=(1-2\alpha)(x_k-3)$; do mesmo modo, $y_{k+1}-2=(1-4\alpha)(y_k-2)$. O erro em cada coordenada é multiplicado por um fator fixo a cada passo, e some se e só se $|1-2\alpha|&lt;1$ e $|1-4\alpha|&lt;1$, isto é, $0&lt;\alpha&lt;\tfrac12$.</p>
+  <div class="calc">
+  <p><b>Número de iterações, de $(0{,}5;\,4{,}5)$ com $\varepsilon=10^{-6}$.</b> Com $\alpha=0{,}1$: $x_k-3=-2{,}5\cdot0{,}8^k$ e $y_k-2=2{,}5\cdot0{,}6^k$, logo $\nabla P(p_k)=(5\cdot0{,}8^k,\;-10\cdot0{,}6^k)$. O termo em $x$ decai mais devagar e decide a parada: <span class="nw">$5\cdot0{,}8^k&lt;10^{-6}$</span> exige <span class="nw">$k&gt;\ln(5\cdot10^6)/\ln1{,}25\approx69{,}1$</span>, então a rotina para em $k=70$. Com $\alpha=0{,}25$: o fator em $y$ é $0$ ($y$ chega a 2 em um passo) e em $x$ é $0{,}5$: <span class="nw">$5\cdot0{,}5^k&lt;10^{-6}$</span> exige <span class="nw">$k&gt;\ln(5\cdot10^6)/\ln2\approx22{,}3$</span>, então $k=23$.</p>
+  <p><b>Com $\alpha=0{,}5$</b> o fator em $x$ é $0$ ($x=3$ em um passo), mas o fator em $y$ é $1-4\cdot0{,}5=-1$: $y-2$ só troca de sinal. De $y=4{,}5$ vai a $-0{,}5$, que a projeção leva a $0$; depois $0\to4\to0\to\dots$ Nunca satisfaz o critério de parada.</p>
+  </div>
   <div class="figs c3">
     <figure><img src="img/q3_subida.png" alt=""><figcaption><b>Figura 7.</b> Subida com $\alpha=0{,}1$ e $\varepsilon=10^{-6}$ de $(0{,}5;\,4{,}5)$: chega ao máximo $(3,2)$ em 70 iterações.</figcaption></figure>
     <figure><img src="img/q3_oscila.png" alt=""><figcaption><b>Figura 8.</b> Com $\alpha=0{,}5$, o fator em $y$ é $1-4\alpha=-1$: a trajetória salta entre $y=0$ e $y=4$ e não satisfaz o critério de parada.</figcaption></figure>
     <figure><img src="img/q3_fronteira.png" alt=""><figcaption><b>Figura 9.</b> $P$ ao longo da fronteira: máximo 12 (em $y=0$), mínimo $-7$ nos cantos superiores. A tracejada é o valor 20 do ponto crítico.</figcaption></figure>
   </div>
-  <p><b>Exemplo extra.</b> $Q=20-(x-3)^2+2(y-2)^2$ tem o mesmo ponto crítico, mas $\det H=-8&lt;0$ (sela). Iniciando em $y=2$, a subida para na sela com $\nabla Q=0$; com $y_0=2{,}3$, vai à fronteira e para em $(3,5)$, o máximo absoluto $Q=38$ (Figura 10).</p>
+  <p><b>Exemplo extra.</b> $Q=20-(x-3)^2+2(y-2)^2$ tem o mesmo ponto crítico, mas $H=\operatorname{diag}(-2,4)$ e $\det H=(-2)(4)=-8&lt;0$ (sela). Iniciando em $y=2$, a subida para na sela com $\nabla Q=0$; com $y_0=2{,}3$, vai à fronteira e para em $(3,5)$, o máximo absoluto $Q(3,5)=20-0+2\cdot3^2=38$ (Figura 10).</p>
   <div class="figs c2">
     <figure><img src="img/q3_sela.png" alt=""><figcaption><b>Figura 10.</b> $Q$ (extra): de $(0{,}5;\,2)$ a subida converge para a sela (losango) e para, sem ser máximo.</figcaption></figure>
     <div class="answer"><p class="t">Três perguntas diferentes, três testes diferentes.</p>
@@ -167,17 +192,21 @@ code { font-size: 0.9em; }
 <section class="q">
   <h2><span class="n">4</span>Multiplicadores de Lagrange: alocação de recursos <small>3,0 pontos</small></h2>
   <p><b>Formulação.</b> $\min E(x,y)=x^2+2y^2$ sujeito a $g(x,y)=x+y-12=0$, $x\ge0$, $y\ge0$ ($x$, $y$: unidades de capacidade dos módulos A e B).</p>
-  <p><b>Sistema.</b> $\nabla E=\lambda\nabla g$: $2x=\lambda$, $4y=\lambda$, e $x+y=12$. Logo $x=2y$, $3y=12$: $(x,y)=(8,4)$, $\lambda=16$, $E=96$. No ótimo $E_x=E_y=\lambda$: os custos marginais dos dois módulos se igualam.</p>
+  <p><b>Sistema.</b> $\nabla E=(2x,\,4y)$ e $\nabla g=(1,1)$, então $\nabla E=\lambda\nabla g$ com $g=0$ é: $2x=\lambda$, $4y=\lambda$, $x+y=12$. Das duas primeiras, $2x=4y$, logo $x=2y$. Na terceira, $2y+y=12$, $y=4$, $x=8$, $\lambda=2\cdot8=16$ e $E(8,4)=8^2+2\cdot4^2=64+32=96$. O ponto tem $x,y\ge0$: é admissível. No ótimo $E_x=E_y=\lambda$: os custos marginais dos dois módulos se igualam.</p>
+  <p><b>Busca ao longo da restrição.</b> Com $y=12-x$, $\varphi(x)=E(x,12-x)=x^2+2(144-24x+x^2)=3x^2-48x+288$ em $[0,12]$. $\varphi'(x)=6x-48=0\iff x=8$, e $\varphi''=6&gt;0$. Nos extremos admissíveis: $\varphi(12)=E(12,0)=144$ e $\varphi(0)=E(0,12)=2\cdot144=288$. A busca numérica avalia $\varphi$ em $N$ pontos igualmente espaçados de $[0,12]$.</p>
   <table>
+    <colgroup><col style="width:34%"><col style="width:12%"><col></colgroup>
     <thead><tr><th>candidato no segmento</th><th>$E$</th><th>observação</th></tr></thead>
     <tbody>
-      <tr><td>$(8,4)$, Lagrange</td><td>$96$</td><td><span class="mk ok">mínimo</span><small>$\varphi(x)=3x^2-48x+288$, $\varphi'(8)=0$, $\varphi''=6&gt;0$</small></td></tr>
-      <tr><td>$(12,0)$ e $(0,12)$, extremos</td><td>$144$ e $288$</td><td>$288$ é o máximo no segmento: Lagrange não o mostra</td></tr>
-      <tr><td>$(0,0)$, mínimo sem restrição</td><td>$0$</td><td><span class="mk no">inadmissível</span><small>$g(0,0)=-12\ne0$</small></td></tr>
-      <tr><td>grade com $N=1201$ / $N=5$</td><td>$96{,}0000$ / $99$</td><td>com $N=5$ o melhor nó é $x=9$: erro da grade</td></tr>
+      <tr><td>$(8,4)$, Lagrange</td><td>$96$</td><td><span class="mk ok">mínimo</span><small>$\varphi'(8)=0$, $\varphi''=6&gt;0$</small></td></tr>
+      <tr><td>$(12,0)$ e $(0,12)$, extremos</td><td>$144$ e $288$</td><td>$288$ é o máximo no segmento: Lagrange não o mostra, porque está na borda do segmento</td></tr>
+      <tr><td>$(0,0)$, mínimo sem restrição</td><td>$0$</td><td><span class="mk no">inadmissível</span><small>$g(0,0)=0+0-12=-12\ne0$</small></td></tr>
+      <tr><td>grade com $N=1201$ (passo $0{,}01$)</td><td>$96{,}0000$</td><td>$x=8$ é um nó da grade: igual ao analítico</td></tr>
+      <tr><td>grade com $N=5$ (nós $0,3,6,9,12$)</td><td>$99$</td><td>melhor nó $x=9$: $\varphi(9)=243-432+288=99$; o ótimo $x=8$ fica entre nós (erro da grade, não do método)</td></tr>
     </tbody>
   </table>
-  <p><b>Geometria.</b> No plano $xy$, a reta $x+y=12$ cruza as elipses $E=c$ maiores que 96 e apenas toca a elipse $E=96$ em $(8,4)$: ali as duas curvas têm a mesma tangente, e as normais $\nabla E=(16,16)$ e $\nabla g=(1,1)$ são paralelas. <b>Total variável.</b> Para $S&gt;0$: $x^*=\tfrac{2S}{3}$, $y^*=\tfrac S3$, $\lambda=\tfrac{4S}{3}$, $E^*=\tfrac{2S^2}{3}$, e $\dfrac{dE^*}{dS}=\lambda$: o multiplicador é o custo marginal da capacidade. Com $S&lt;0$ o conjunto admissível é vazio, e o programa recusa o caso.</p>
+  <p><b>Geometria.</b> No plano $xy$, a reta $x+y=12$ cruza as elipses $E=c$ maiores que 96 e apenas toca a elipse $E=96$ em $(8,4)$: ali as duas curvas têm a mesma tangente, e as normais $\nabla E(8,4)=(16,16)=16\,(1,1)$ e $\nabla g=(1,1)$ são paralelas. Em $(4,8)$, por exemplo, $\nabla E=(8,32)$ não é múltiplo de $(1,1)$: a reta cruza a elipse e ainda dá para descer.</p>
+  <p><b>Total variável.</b> Com $x+y=S$, o mesmo sistema dá $x=2y$ e $3y=S$: $x^*=\tfrac{2S}{3}$, $y^*=\tfrac S3$, $\lambda=2x^*=\tfrac{4S}{3}$ e $E^*=\tfrac{4S^2}{9}+2\cdot\tfrac{S^2}{9}=\tfrac{2S^2}{3}$. Derivando, $\dfrac{dE^*}{dS}=\dfrac{4S}{3}=\lambda$: o multiplicador é o custo marginal da capacidade. Com $S=18$: $(12,6)$, $E^*=216$, $\lambda=24$. Com $S&lt;0$, $x+y=S$ exige algum valor negativo: o conjunto admissível é vazio, e o programa recusa o caso.</p>
   <div class="figs c2">
     <figure><img src="img/q4_superficie.png" alt=""><figcaption><b>Figura 11.</b> Superfície de $E$, plano vertical $x+y=12$ e a curva de interseção; o ótimo $(8,4,96)$ é o ponto mais baixo da curva.</figcaption></figure>
     <figure><img src="img/q4_plano.png" alt=""><figcaption><b>Figura 12.</b> Curvas de nível e restrição. Em $(4,8)$ (azul), $\nabla E$ e $\nabla g$ não são paralelos; no ótimo a elipse $E=96$ tangencia a reta. O losango é o mínimo livre, fora da reta.</figcaption></figure>
@@ -202,11 +231,10 @@ code { font-size: 0.9em; }
       <tr><td>Q3, $\alpha=0{,}1$ / $0{,}25$ / $0{,}5$ / $0{,}55$, início $(0{,}5;\,4{,}5)$</td><td>70 iterações / 23 / <span class="mk no">não converge</span> / <span class="mk no">não converge</span><small>$|1-4\alpha|\ge1$</small></td></tr>
       <tr><td>Q3, $Q$ (extra) com início $(0{,}5;\,2)$</td><td>para na sela $(3,2)$<small>aviso: gradiente nulo não é máximo</small></td></tr>
       <tr><td>Q4, ponto $(6,4)$ / $(0,0)$; $S=-2$</td><td><span class="mk no">fora da restrição</span> ($g=-2$ / $g=-12$); <span class="mk no">conjunto vazio</span></td></tr>
-      <tr><td><code>verify.py</code></td><td><span class="mk ok">68 de 68 verificações</span><small>derivadas, Hessianas, fronteira, Lagrange, grade, subida e seção áurea</small></td></tr>
     </tbody>
   </table>
   <ul>
-    <li><b>Executar:</b> abrir <code>index.html</code> no navegador (funciona sem internet). Para a verificação: <code>python3 -m venv .venv &amp;&amp; .venv/bin/pip install sympy &amp;&amp; .venv/bin/python verify.py</code>.</li>
+    <li><b>Executar:</b> abrir <code>index.html</code> no navegador (funciona sem internet e sem instalar nada). O passo a passo está no <code>README.md</code>.</li>
     <li><b>Limites:</b> os gráficos e as buscas numéricas confirmam as contas, mas as conclusões vêm das demonstrações acima.</li>
   </ul>
 </section>
