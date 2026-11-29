@@ -158,7 +158,7 @@
       $("#q3-read-run").innerHTML = "";
     } else {
       const g = fn.g(a, b), n = Math.hypot(g[0], g[1]);
-      let s = '<div class="math">' + L.texHTML(N + "=" + L.texNum(fn.f(a, b), 4) + ",\\quad \\nabla " + N + "=(" + L.texNum(g[0], 3) + ",\\," + L.texNum(g[1], 3) + ")") + "</div>";
+      let s = '<div class="math">' + L.texHTML(N + "=" + L.texNum(fn.f(a, b), 4) + ",\\quad \\nabla " + N + "=" + L.texVec(g[0], g[1], 3)) + "</div>";
       if (n < TOL) {
         s += state.fn === "P"
           ? L.why("ok", "Ponto crítico: máximo local", "det H = 8 > 0 e P<sub>xx</sub> = −2 < 0. Comparado com a fronteira (máx 12), é também o máximo absoluto.")

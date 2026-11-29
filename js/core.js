@@ -48,6 +48,12 @@ window.Lab = (function () {
   function texNum(x, d) {
     return fmt(x, d).replace("−", "-").replace(",", "{,}");
   }
+  // Par ordenado em TeX: usa ";" como separador quando alguma coordenada tem vírgula decimal,
+  // para que (5; 1,2) não seja lido como um vetor de três componentes.
+  function texVec(x, y, d) {
+    const a = texNum(x, d), b = texNum(y, d);
+    return "(" + a + (a.includes("{,}") || b.includes("{,}") ? ";\\," : ",\\,") + b + ")";
+  }
   // Número entre parênteses se negativo: útil para substituir valores em fórmulas.
   function texArg(x, d) {
     const s = texNum(x, d);
@@ -256,6 +262,6 @@ window.Lab = (function () {
     return isFinite(v) ? v : fallback;
   }
 
-  return { EYE, ax3, base2D, hexA, AMBER, BLUE, VIOLET, grid, arrow, arrow3, quiver, presets, chip, why, clamp, readNum, C, CS, colorAt, fmt, texNum, texArg, tex, texHTML, renderMath, linspace, circle,
+  return { EYE, ax3, base2D, hexA, AMBER, BLUE, VIOLET, grid, arrow, arrow3, quiver, presets, chip, why, clamp, readNum, C, CS, colorAt, fmt, texNum, texVec, texArg, tex, texHTML, renderMath, linspace, circle,
            resizeSoon, cfg2D, cfg3D, font, parseStage, linkSelect, bindPick, observeResize };
 })();

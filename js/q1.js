@@ -123,7 +123,7 @@
       html = L.why("fail", "Não é possível normalizar ∇C", "∇C" + pt + " = (0, 0) e |∇C| = 0: u = ∇C/|∇C| seria 0/0, e não existe vetor unitário paralelo ao vetor nulo. Aqui D<sub>u</sub>C = 0 em toda direção.") +
         "<br>" + L.why("ok", "Mínimo absoluto, C = 5", "A Hessiana diag(2, 4) é definida positiva e C − 5 = (x−2)² + 2(y−3)² ≥ 0.");
     } else {
-      html = '<div class="math">' + L.texHTML("C" + "=" + t3(f(a, b)) + ",\\quad \\nabla C=(" + t3(g[0]) + ",\\," + t3(g[1]) + "),\\quad |\\nabla C|=" + t3(n)) + "</div>" +
+      html = '<div class="math">' + L.texHTML("C" + "=" + t3(f(a, b)) + ",\\quad \\nabla C=" + L.texVec(g[0], g[1], 3) + ",\\quad |\\nabla C|=" + t3(n)) + "</div>" +
         L.why("ok", "Maior crescimento: u = ∇C/|∇C| = (" + L.fmt(g[0] / n, 3) + "; " + L.fmt(g[1] / n, 3) + ")", "taxa " + L.fmt(n, 3) + " por unidade. A direção −u tem a maior queda, " + L.fmt(-n, 3) + ".");
     }
     $("#q1-read-point").innerHTML = html;

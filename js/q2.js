@@ -164,7 +164,7 @@
       $("#q2-read-cmp").innerHTML = "";
       return;
     }
-    const head = ('<div class="math">' + L.texHTML("L" + pt.replace(";", ",") + "=" + L.texNum(f(a, b), 3) + ",\\quad \\nabla L=(" + L.texNum(g[0], 3) + ",\\," + L.texNum(g[1], 3) + "),\\quad |\\nabla L|=" + L.texNum(n, 3)) + "</div>");
+    const head = ('<div class="math">' + L.texHTML("L" + L.texVec(a, b, 2) + "=" + L.texNum(f(a, b), 3) + ",\\quad \\nabla L=" + L.texVec(g[0], g[1], 3) + ",\\quad |\\nabla L|=" + L.texNum(n, 3)) + "</div>");
     if (state.gradFail) out.push(L.why("fail", "A direção do gradiente não existe aqui", "∇L" + pt + " = (0, 0): ∇L/|∇L| seria 0/0. Mantivemos o vetor anterior."));
     if (!u) {
       out.push(L.why("fail", "v = (0, 0) não define direção", "u = v/|v| exigiria dividir por |v| = 0. Sem direção, não existe reta de deslocamento nem derivada direcional."));

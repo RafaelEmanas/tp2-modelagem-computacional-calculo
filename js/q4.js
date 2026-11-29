@@ -192,7 +192,7 @@
     VIEWS.forEach((k) => { $("#q4-p-" + k).hidden = k !== state.view; });
     $$("#q4-view button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === state.view)));
     $$("#q4-N button").forEach((b) => b.setAttribute("aria-selected", String(+b.dataset.n === state.N)));
-    L.tex($("#q4-formula"), "\\min\\;E=x^2+2y^2\\quad\\text{s.a.}\\quad g=x+y-" + L.texNum(state.S, 1) + "=0,\\;\\;x,y\\ge0");
+    L.tex($("#q4-formula"), "\\min\\;E=x^2+2y^2\\quad\\text{s.a.}\\quad g=x+y" + (state.S < 0 ? "+" + L.texNum(-state.S, 1) : "-" + L.texNum(state.S, 1)) + "=0,\\;\\;x,y\\ge0");
     $("#q4-legend").innerHTML = LEG[state.view];
     reads();
     ({ surface: drawSurface, plane: drawPlane, line: drawLine, total: drawTotal })[state.view]();
