@@ -30,7 +30,7 @@ Um arquivo ZIP com o nome do repositório será salvo, normalmente na pasta *Dow
 - **Linux:** clique com o botão direito e escolha **Extrair aqui**.
 
 **3. Abrir a pasta extraída.**
-Entre na pasta nova. Dentro dela você verá `index.html`, `README.md` e as pastas `css`, `js`, `vendor` e `relatorio`.
+Entre na pasta nova. Dentro dela você verá `index.html`, `Relatorio_Calculo_II.pdf`, `README.md` e as pastas `css`, `js`, `vendor` e `relatorio`.
 **Não mova nem apague nada.** Todos esses itens precisam ficar juntos.
 
 **4. Abrir o trabalho.**
@@ -46,7 +46,7 @@ Se abrir em outro programa, clique com o botão direito em `index.html`, escolha
 - Clicar em um trecho destacado do texto, ou em **Ver no gráfico**, mostra aquele caso na bancada.
 
 **6. Ler o relatório em PDF (opcional).**
-Dentro da pasta extraída, abra a pasta `relatorio` e dê dois cliques em `Relatorio_Calculo_II.pdf`.
+Na pasta extraída, ao lado do `index.html`, dê dois cliques em `Relatorio_Calculo_II.pdf`.
 
 ### Se algo não funcionar
 
@@ -92,21 +92,23 @@ Cada linha PASS corresponde a uma afirmação do relatório. O script termina co
 
 ```
 index.html        página única (texto das respostas + bancadas)
+Relatorio_Calculo_II.pdf  relatório em PDF
 css/style.css     visual
 js/core.js        utilidades (cores, KaTeX, seleção de trechos, setas, chips de status)
 js/hero.js        abertura (descida pelo gradiente)
 js/q1.js … q4.js  um modelo por questão
 verify.py         conferência simbólica e numérica (SymPy)
-relatorio/        relatório em PDF, sua página-fonte e as figuras
+relatorio/        página-fonte do relatório e as figuras
 vendor/           Plotly, KaTeX e fontes locais
 ```
 
 ## Relatório (PDF)
 
-`relatorio/Relatorio_Calculo_II.pdf` é o relatório curto (6 páginas): cálculos analíticos, interpretação, testes e
+`Relatorio_Calculo_II.pdf`, na raiz, é o relatório curto (6 páginas): cálculos analíticos, interpretação, testes e
 capturas dos modelos de cada questão. Ele é gerado a partir de `relatorio/relatorio.html`, que usa as figuras de
 `relatorio/img/` (capturas do site em estados escolhidos: campo gradiente, passo curto, corte na direção,
 derivada por direção, subida que converge e que oscila, fronteira, sela, plano da restrição, tangência e busca).
 
 Para atualizar: edite `relatorio/relatorio.html`, abra o arquivo no navegador e use Imprimir → Salvar como PDF
-(papel A4, margens padrão, "Gráficos de segundo plano" ligado para manter as cores).
+(papel A4, margens padrão, "Gráficos de segundo plano" ligado para manter as cores), salvando por cima de
+`Relatorio_Calculo_II.pdf` na raiz do projeto.
