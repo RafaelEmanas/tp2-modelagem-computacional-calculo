@@ -445,7 +445,7 @@
         <h3><span class="rn">5</span>Subida do gradiente e critério de parada</h3>
         <div data-stage="fn=P;view=level;a=0.5;b=4.5;alpha=0.1">
           <p>A partir de $(x_0,y_0)$, repete-se $\;p_{k+1}=\Pi\big(p_k+\alpha\,\nabla P(p_k)\big)$, em que $\Pi$ devolve ao retângulo um ponto que tenha saído dele. <b>Parada:</b> quando $|\nabla P|&lt;\varepsilon$ (descontando a componente que empurra para fora num lado ativo), ou após 500 iterações sem isso, o que é reportado como falha.</p>
-          <p>Para este $P$, cada coordenada contrai por um fator fixo: $x_{k+1}-3=(1-2\alpha)(x_k-3)$ e $y_{k+1}-2=(1-4\alpha)(y_k-2)$. A subida converge exatamente quando $0&lt;\alpha&lt;\tfrac12$. Com $\alpha=0{,}1$ e início $(0{,}5;\,4{,}5)$, para em 70 iterações.</p>
+          <p>Para este $P$, cada coordenada contrai por um fator fixo: $x_{k+1}-3=(1-2\alpha)(x_k-3)$ e $y_{k+1}-2=(1-4\alpha)(y_k-2)$. A subida converge exatamente quando $0&lt;\alpha&lt;\tfrac12$. Com $\alpha=0{,}1$ e início $(0{,}5;\,4{,}5)$, $\nabla P(p_k)=(5\cdot0{,}8^k,\,-10\cdot0{,}6^k)$; o termo em $x$ decai mais devagar, e $5\cdot0{,}8^k&lt;10^{-6}$ exige $k&gt;\ln(5\cdot10^6)/\ln1{,}25\approx69{,}1$: a rotina para em 70 iterações.</p>
         </div>
         <button class="try" data-stage="fn=P;view=level;a=0.5;b=4.5;alpha=0.25">α = 0,25: y em 1 passo</button>
         <button class="try" data-stage="fn=P;view=conv;a=0.5;b=4.5;alpha=0.5">α = 0,5: oscila</button>
@@ -618,7 +618,7 @@
 <section class="question" id="resumo" aria-labelledby="resumo-titulo">
   <header class="q-head">
     <h2 id="resumo-titulo">Resumo dos resultados</h2>
-    <p class="q-guide">Cada linha foi demonstrada no texto da questão e conferida no <code>verify.py</code>.</p>
+    <p class="q-guide">Cada linha foi demonstrada no texto da questão e conferida pelas buscas numéricas das bancadas.</p>
   </header>
   <div class="resumo">
     <div>
@@ -667,7 +667,7 @@
 </main>
 
 <footer class="foot">
-  Trabalho de Cálculo II, UFAM. As funções são modelos didáticos, não medições de um sistema real. Os gráficos são evidência exploratória; as conclusões estão demonstradas no texto e conferidas por <code>verify.py</code>.
+  Trabalho de Cálculo II, UFAM. As funções são modelos didáticos, não medições de um sistema real. Os gráficos são evidência exploratória; as conclusões estão demonstradas no texto.
 </footer>
 
 <script src="vendor/plotly.min.js"></script>
