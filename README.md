@@ -67,9 +67,3 @@ python3 -m venv .venv
 .venv/bin/pip install sympy
 .venv/bin/python verify.py
 ```
-
-## Atualizar o relatório
-
-Edite `relatorio/relatorio.html`, abra-o no navegador e use **Imprimir → Salvar como PDF** (A4, margens padrão,
-"Gráficos de segundo plano" ligado), salvando por cima de `Relatorio_Calculo_II.pdf`. Os nomes dos integrantes
-aparecem em `index.html` e em `relatorio/relatorio.html` (`id="meta-integrantes"`); ao alterar, mude nos dois.
